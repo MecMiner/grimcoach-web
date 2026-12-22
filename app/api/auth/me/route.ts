@@ -1,0 +1,73 @@
+import { NextRequest, NextResponse } from 'next/server';
+import {
+  clearSessionCookies,
+  getServerRefreshToken,
+  getServerSession,
+  persistSessionFromLogin,
+  updateServerSessionUser,
+} from '@/lib/session';
+import { refreshWithMainApi } from '@/lib/main-api';
+
+export async function GET() {
+  const user = await getServerSession();
+  if (!user) {
+    return NextResponse.json({ user: null }, { status: 401 });
+  }
+  return NextResponse.json({ user });
+}
+
+export async function PATCH(request: NextRequest) {
+  const current = await getServerSession();
+  if (!current) {
+    return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
+  }
+
+  const body = await request.json().catch(() => null);
+  const name = typeof body?.name === 'string' ? body.name.trim() : undefined;
+  const institution = typeof body?.institution === 'string' ? body.institution.trim() : undefined;
+
+  if (name !== undefined && name.length < 2) {
+    return NextResponse.json({ error: 'Informe um nome válido.' }, { status: 400 });
+  }
+
+  const updated = await updateServerSessionUser({ name, institution });
+  return NextResponse.json({ user: updated });
+}
+
+export async function POST() {
+  const current = await getServerSession();
+  const refreshToken = await getServerRefreshToken();
+
+  if (!current || !refreshToken) {
+    await clearSessionCookies();
+    return NextResponse.json({ error: 'Sessão expirada.' }, { status: 401 });
+  }
+
+  if (current.authSource === 'dev_local') {
+    return NextResponse.json({ user: current });
+  }
+
+  try {
+    const refreshed = await refreshWithMainApi(refreshToken);
+    const updatedUser = await persistSessionFromLogin(
+      {
+        accessToken: refreshed.accessToken,
+        refreshToken: refreshed.refreshToken,
+        expiresInSeconds: refreshed.expiresInSeconds,
+        guardian: {
+          id: current.id,
+          name: current.name,
+          email: current.email,
+          role: current.role,
+          institution: current.institution,
+        },
+        linkedProfiles: current.linkedProfiles,
+      },
+      'main_api'
+    );
+    return NextResponse.json({ user: updatedUser });
+  } catch {
+    await clearSessionCookies();
+    return NextResponse.json({ error: 'Sessão expirada. Faça login novamente.' }, { status: 401 });
+  }
+}

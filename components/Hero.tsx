@@ -1,22 +1,24 @@
 'use client';
 
 import React from 'react';
-import { 
-  Sparkles, 
-  Target, 
-  Smile, 
-  Flame, 
+import Link from 'next/link';
+import {
+  Sparkles,
+  Target,
+  Smile,
+  Flame,
   ArrowRight,
   BrainCircuit,
   Eye,
-  BookOpen
+  BookOpen,
+  HeartHandshake,
 } from 'lucide-react';
 
 interface HeroProps {
   onOpenContributeModal?: () => void;
 }
 
-export const Hero: React.FC<HeroProps> = () => {
+export const Hero: React.FC<HeroProps> = ({ onOpenContributeModal }) => {
   return (
     <section className="relative pt-32 pb-20 lg:pt-40 lg:pb-28 overflow-hidden bg-[#F8FAFC]">
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-indigo-200/30 rounded-full blur-3xl pointer-events-none -z-10" />
@@ -41,22 +43,33 @@ export const Hero: React.FC<HeroProps> = () => {
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
-              <a
-                href="#comecar"
+              <Link
+                href="/login"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl text-base font-bold text-white bg-[#F97316] hover:bg-orange-600 shadow-lg shadow-[#F97316]/25 active:scale-95 transition-all"
               >
                 <Sparkles className="w-5 h-5" />
-                <span>Começar Treino</span>
+                <span>Acessar Plataforma</span>
                 <ArrowRight className="w-4 h-4 ml-0.5" />
-              </a>
+              </Link>
 
-              <a
-                href="#metodologia"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl text-base font-bold text-[#4F46E5] bg-white border border-indigo-200 hover:bg-indigo-50 hover:border-indigo-300 shadow-sm active:scale-95 transition-all"
-              >
-                <BookOpen className="w-5 h-5 text-[#4F46E5]" />
-                <span>Conhecer a Metodologia</span>
-              </a>
+              {onOpenContributeModal ? (
+                <button
+                  type="button"
+                  onClick={onOpenContributeModal}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl text-base font-bold text-[#4F46E5] bg-white border border-indigo-200 hover:bg-indigo-50 hover:border-indigo-300 shadow-sm active:scale-95 transition-all"
+                >
+                  <HeartHandshake className="w-5 h-5 text-[#4F46E5]" />
+                  <span>Contribuir com Vídeo</span>
+                </button>
+              ) : (
+                <a
+                  href="#metodologia"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl text-base font-bold text-[#4F46E5] bg-white border border-indigo-200 hover:bg-indigo-50 hover:border-indigo-300 shadow-sm active:scale-95 transition-all"
+                >
+                  <BookOpen className="w-5 h-5 text-[#4F46E5]" />
+                  <span>Conhecer a Metodologia</span>
+                </a>
+              )}
             </div>
 
             <div className="pt-6 border-t border-slate-200/80 grid grid-cols-3 gap-4 max-w-lg mx-auto lg:mx-0">

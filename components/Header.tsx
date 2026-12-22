@@ -1,7 +1,7 @@
 'use client';
 
 import { HeaderProps, NavItem } from "@/types";
-import { HeartHandshake, Menu, Smile, Sparkles, X } from "lucide-react";
+import { HeartHandshake, Menu, Sparkles, X } from "lucide-react";
 import { useState, useEffect } from "react";
 import Logo from "./Logo";
 import Link from "next/link";

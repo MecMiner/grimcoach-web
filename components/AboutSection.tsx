@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import { 
   Heart, 
-  Layers, 
   Eye, 
   CheckCircle2,
   Search,

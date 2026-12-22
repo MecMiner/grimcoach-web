@@ -1,20 +1,22 @@
-import {UniversalEmotion} from "./expressions";
+import { CanonicalEmotion, ParticipantAgeGroup, TargetUsage } from './expressions';
 
 export interface VideoContributionPayload {
-    selectedEmotion: UniversalEmotion;
-    videoFile: File | null;
-    consentGiven: boolean;
-    notes?:  string;
+  selectedEmotion: CanonicalEmotion;
+  videoFile: File | null;
+  consentGiven: boolean;
+  participantAgeGroup: ParticipantAgeGroup;
+  targetUsage: TargetUsage[];
+  notes?: string;
 }
 
 export interface ConsentAuditRecord {
   id: string;
-  consentVersion: string; // ex: 'v1.0'
-  agreedAt: string; // ISO string
+  consentVersion: string;
+  agreedAt: string;
   ipHash?: string;
   userAgent: string;
-  videoChecksum: string; // Hash SHA-256 do arquivo de vídeo
-  selectedEmotion: UniversalEmotion;
+  videoChecksum: string;
+  selectedEmotion: CanonicalEmotion;
 }
 
-export type ContributionStep = "select_emotion" | "upload_video" | "consent" | "review" | "success";
+export type ContributionStep = 'select_emotion' | 'upload_video' | 'consent' | 'review' | 'success';

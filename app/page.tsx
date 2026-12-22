@@ -16,7 +16,7 @@ export default function Home() {
     <main className="min-h-screen bg-[#F8FAFC]">
       <Header onOpenContributeModal={() => setIsModalOpen(true)} />
       
-      <Hero />
+      <Hero onOpenContributeModal={() => setIsModalOpen(true)} />
       <AboutSection />
       <HowItWorksSection />
       
