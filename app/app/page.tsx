@@ -44,17 +44,17 @@ export default async function AppPage() {
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                {specialist ? 'Painel Clínico & Pesquisa' : 'Painel do Responsável'}
+                {specialist ? 'Painel Clínico' : 'Painel GrimCoach'}
               </span>
               <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">
               Olá, {firstName}!
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 max-w-2xl">
+            <p className="text-xs sm:text-sm text-slate-500 max-w-xl">
               {specialist
-                ? 'Acompanhe os resultados anônimos de pré-teste, pós-teste e sessões de treino de todos os participantes do estudo, ou acesse a curadoria de expressões FACS.'
-                : 'Crie ou vincule o perfil anônimo da criança (código GRIM-XXXX) para acompanhar a evolução do pré-teste ao pós-teste.'}
+                ? 'Acompanhe resultados anônimos de pré/pós-teste e sessões, ou acesse a curadoria FACS.'
+                : 'Acompanhe o progresso do pré-teste ao pós-teste por apelido e código GRIM-XXXX.'}
             </p>
           </div>
 

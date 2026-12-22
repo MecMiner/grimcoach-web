@@ -128,7 +128,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenContributeModal }) => {
               onClick={() => setIsMobileMenuOpen(false)}
               className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-white border border-slate-200"
             >
-              <span>Criar Conta (Responsável / Profissional)</span>
+              <span>Criar Conta</span>
             </Link>
 
             <Link
@@ -137,7 +137,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenContributeModal }) => {
               className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#F97316] shadow-md shadow-[#F97316]/25"
             >
               <Sparkles className="w-4 h-4" />
-              <span>Entrar na Plataforma</span>
+              <span>Entrar</span>
             </Link>
           </div>
         </div>

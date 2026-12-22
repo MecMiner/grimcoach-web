@@ -92,12 +92,12 @@ export const Footer: React.FC<FooterProps> = ({ onOpenContributeModal }) => {
               </li>
               <li>
                 <a href="#baixar-app" className="hover:text-[#10B981] transition-colors">
-                  Venha saber mais &amp; Baixar App
+                  Baixar Aplicativo
                 </a>
               </li>
               <li>
                 <Link href="/cadastro" className="hover:text-[#4F46E5] transition-colors">
-                  Criar Conta (Responsável / Profissional)
+                  Criar Conta
                 </Link>
               </li>
               {onOpenContributeModal && (

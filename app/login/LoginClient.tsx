@@ -109,10 +109,10 @@ export default function LoginClient({
         <Logo />
 
         <h1 className="mt-6 text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight">
-          Acessar a plataforma
+          Entrar no GrimCoach
         </h1>
         <p className="mt-1.5 text-xs sm:text-sm text-slate-500">
-          Escolha a modalidade de acesso de acordo com o seu perfil
+          Acesse sua conta ou revise suas imagens com chave de colaborador
         </p>
       </div>
 
@@ -133,7 +133,7 @@ export default function LoginClient({
               }`}
             >
               <User className="w-4 h-4" />
-              <span>Responsável / Profissional</span>
+              <span>Minha Conta</span>
             </button>
 
             <button
@@ -242,7 +242,7 @@ export default function LoginClient({
               <div className="pt-2 text-center text-xs text-slate-500">
                 Ainda não tem conta?{' '}
                 <Link href="/cadastro" className="font-bold text-[#4F46E5] hover:underline">
-                  Criar conta (Responsável ou Profissional)
+                  Criar conta
                 </Link>
               </div>
             </form>
