@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { MainApiError, updateProfilePhase10InMainApi } from '@/lib/main-api';
+import { assertSameOrigin } from '@/lib/security';
 import { getServerAccessToken, getServerSession, isSpecialistRole } from '@/lib/session';
 
 const PROFILE_ID_REGEX = /^[a-zA-Z0-9_-]{4,80}$/;
@@ -8,12 +9,15 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ profileId: string }> }
 ) {
+  const csrfErr = assertSameOrigin(request);
+  if (csrfErr) return csrfErr;
+
   const session = await getServerSession();
   const accessToken = await getServerAccessToken();
 
   if (!session || !accessToken || !isSpecialistRole(session.role)) {
     return NextResponse.json(
-      { error: 'Apenas profissionais/especialistas podem alterar o desbloqueio da Fase 10.' },
+      { error: 'Apenas especialistas podem alterar o desbloqueio da Fase 10.' },
       { status: 403 }
     );
   }

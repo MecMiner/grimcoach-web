@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { linkProfileByCodeInMainApi, MainApiError } from '@/lib/main-api';
+import { assertSameOrigin, checkRateLimit, getClientIp } from '@/lib/security';
 import { getServerAccessToken, getServerSession } from '@/lib/session';
 
 export async function POST(request: NextRequest) {
+  const csrfErr = assertSameOrigin(request);
+  if (csrfErr) return csrfErr;
+
   const session = await getServerSession();
   const accessToken = await getServerAccessToken();
 
@@ -10,19 +14,20 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
   }
 
-  if (session.authSource === 'dev_local') {
-    return NextResponse.json(
-      { error: 'Faça login com uma conta real da grimcoach-api para vincular códigos GRIM-XXXX.' },
-      { status: 400 }
-    );
-  }
+  // Proteção contra força bruta / enumeração de códigos GRIM-XXXX
+  const ip = getClientIp(request);
+  const rateErr = checkRateLimit(`link-profile:${session.id}:${ip}`, {
+    max: 10,
+    windowMs: 15 * 60 * 1000,
+  });
+  if (rateErr) return rateErr;
 
   const body = await request.json().catch(() => null);
   const accessCode = typeof body?.accessCode === 'string' ? body.accessCode.trim().toUpperCase() : '';
 
   if (!/^GRIM-[A-Z0-9]{4,8}$/.test(accessCode)) {
     return NextResponse.json(
-      { error: 'Informe um código válido no formato GRIM-XXXX (ex.: GRIM-4821).' },
+      { error: 'Informe um código válido no formato GRIM-XXXX.' },
       { status: 400 }
     );
   }

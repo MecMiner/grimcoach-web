@@ -8,7 +8,6 @@ import {
   Clock,
   Download,
   HeartHandshake,
-  ShieldCheck,
   Smartphone,
   Sparkles,
   UserPlus,
@@ -24,7 +23,7 @@ export const DownloadAppSection: React.FC<DownloadAppSectionProps> = ({
 }) => {
   const apkUrl = (process.env.NEXT_PUBLIC_APK_DOWNLOAD_URL || '').trim();
   const apkVersion = (process.env.NEXT_PUBLIC_APK_VERSION || '1.0.0-beta').trim();
-  const isBuildAvailable = Boolean(apkUrl);
+  const isBuildAvailable = Boolean(apkUrl && /^https?:\/\//i.test(apkUrl));
 
   return (
     <section
@@ -36,7 +35,7 @@ export const DownloadAppSection: React.FC<DownloadAppSectionProps> = ({
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          {/* Coluna Esquerda: Venha saber mais sobre nós */}
+          {/* Coluna Esquerda */}
           <div className="lg:col-span-7 space-y-6">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#10B981] uppercase tracking-wider">
               <Sparkles className="w-3.5 h-3.5" />
@@ -48,9 +47,8 @@ export const DownloadAppSection: React.FC<DownloadAppSectionProps> = ({
             </h2>
 
             <p className="text-base text-slate-600 leading-relaxed max-w-2xl">
-              O aplicativo mobile apoia o treino de expressões faciais no TEA com privacidade total:
-              o estudo é anônimo e cada participante usa apenas apelido e código{' '}
-              <span className="font-mono font-semibold text-[#0F172A]">GRIM-XXXX</span>.
+              Leve o treino de expressões faciais para o dia a dia no celular e acompanhe os
+              resultados das fases e avaliações diretamente pelo portal web.
             </p>
 
             {/* 3 Passos Diretos */}
@@ -59,7 +57,7 @@ export const DownloadAppSection: React.FC<DownloadAppSectionProps> = ({
                 <span className="text-[11px] font-black text-[#4F46E5] font-mono">01</span>
                 <h3 className="text-sm font-bold text-[#0F172A]">Crie sua conta</h3>
                 <p className="text-xs text-slate-500">
-                  Gere um código anônimo para vincular ao aplicativo.
+                  Cadastre sua conta e gere o código de vínculo do perfil.
                 </p>
               </div>
 
@@ -67,7 +65,7 @@ export const DownloadAppSection: React.FC<DownloadAppSectionProps> = ({
                 <span className="text-[11px] font-black text-[#10B981] font-mono">02</span>
                 <h3 className="text-sm font-bold text-[#0F172A]">Instale no Android</h3>
                 <p className="text-xs text-slate-500">
-                  Jogue as 10 fases mesmo offline com câmera FACS.
+                  Jogue as 10 fases com feedback facial mesmo offline.
                 </p>
               </div>
 
@@ -103,7 +101,7 @@ export const DownloadAppSection: React.FC<DownloadAppSectionProps> = ({
             </div>
           </div>
 
-          {/* Coluna Direita: Card de Download do Aplicativo Android (APK) */}
+          {/* Coluna Direita: Card Android */}
           <div className="lg:col-span-5">
             <div className="bg-gradient-to-br from-[#0F172A] via-slate-900 to-indigo-950 text-white rounded-3xl p-7 sm:p-8 shadow-2xl border border-slate-800 space-y-6">
               <div className="flex items-start justify-between gap-4">
@@ -129,12 +127,12 @@ export const DownloadAppSection: React.FC<DownloadAppSectionProps> = ({
                   <span>Funciona 100% offline com sincronização automática</span>
                 </li>
                 <li className="flex items-center gap-2.5">
-                  <ShieldCheck className="w-4 h-4 text-indigo-400 shrink-0" />
-                  <span>Identificação anônima por apelido e código GRIM-XXXX</span>
-                </li>
-                <li className="flex items-center gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
                   <span>Pré-teste, 9 fases gamificadas e Pós-teste (Fase 10)</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <Sparkles className="w-4 h-4 text-indigo-400 shrink-0" />
+                  <span>Feedback visual imediato com câmera no dispositivo</span>
                 </li>
               </ul>
 
@@ -142,6 +140,7 @@ export const DownloadAppSection: React.FC<DownloadAppSectionProps> = ({
                 <a
                   href={apkUrl}
                   download
+                  rel="noopener noreferrer"
                   className="w-full py-3.5 px-5 rounded-2xl bg-[#10B981] hover:bg-emerald-500 text-white text-sm font-extrabold shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2.5 transition-all active:scale-95"
                 >
                   <Download className="w-5 h-5" />
@@ -165,8 +164,8 @@ export const DownloadAppSection: React.FC<DownloadAppSectionProps> = ({
 
               <div className="pt-4 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
                 <span>Android 10+ • Câmera frontal</span>
-                <Link href="/login" className="text-white font-bold hover:text-indigo-300">
-                  Entrar →
+                <Link href="/termos" className="text-slate-300 hover:text-white transition-colors">
+                  Termos e Privacidade
                 </Link>
               </div>
             </div>

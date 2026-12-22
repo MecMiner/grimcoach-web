@@ -1,7 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession, isSpecialistRole } from '@/lib/session';
 import { MediaApiError, reviewCapture } from '@/lib/media-api';
-import { ALL_EMOTIONS, DIFFICULTY_LEVELS, TARGET_USAGE_OPTIONS, CanonicalEmotion, DifficultyLevel, TargetUsage } from '@/types';
+import { assertSameOrigin } from '@/lib/security';
+import {
+  ALL_EMOTIONS,
+  DIFFICULTY_LEVELS,
+  TARGET_USAGE_OPTIONS,
+  CanonicalEmotion,
+  DifficultyLevel,
+  TargetUsage,
+} from '@/types';
 
 const CAPTURE_ID_REGEX = /^[a-zA-Z0-9_-]{3,80}$/;
 const VALID_EMOTIONS = new Set<string>(ALL_EMOTIONS.map((e) => e.id));
@@ -12,6 +20,9 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ captureId: string }> }
 ) {
+  const csrfErr = assertSameOrigin(request);
+  if (csrfErr) return csrfErr;
+
   const session = await getServerSession();
   if (!session || !isSpecialistRole(session.role)) {
     return NextResponse.json(
@@ -28,7 +39,10 @@ export async function PATCH(
 
   const body = await request.json().catch(() => null);
   if (!body || typeof body.approved !== 'boolean') {
-    return NextResponse.json({ error: 'Campo "approved" (boolean) é obrigatório.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'Campo "approved" (boolean) é obrigatório.' },
+      { status: 400 }
+    );
   }
 
   const validatedEmotion =
@@ -42,7 +56,9 @@ export async function PATCH(
       : undefined;
 
   const targetUsage = Array.isArray(body.target_usage)
-    ? (body.target_usage.filter((u: unknown) => typeof u === 'string' && VALID_USAGES.has(u)) as TargetUsage[])
+    ? (body.target_usage.filter(
+        (u: unknown) => typeof u === 'string' && VALID_USAGES.has(u)
+      ) as TargetUsage[])
     : undefined;
 
   try {

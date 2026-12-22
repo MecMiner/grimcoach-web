@@ -4,6 +4,7 @@ import {
   listProfilesFromMainApi,
   MainApiError,
 } from '@/lib/main-api';
+import { assertSameOrigin, checkRateLimit, getClientIp } from '@/lib/security';
 import { getServerAccessToken, getServerSession } from '@/lib/session';
 
 export async function GET() {
@@ -14,10 +15,6 @@ export async function GET() {
     return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
   }
 
-  if (session.authSource === 'dev_local') {
-    return NextResponse.json({ profiles: [], devMode: true });
-  }
-
   try {
     const profiles = await listProfilesFromMainApi(accessToken);
     return NextResponse.json({ profiles });
@@ -25,11 +22,14 @@ export async function GET() {
     if (err instanceof MainApiError) {
       return NextResponse.json({ error: err.message }, { status: err.status });
     }
-    return NextResponse.json({ error: 'Falha ao carregar perfis anônimos.' }, { status: 500 });
+    return NextResponse.json({ error: 'Falha ao carregar perfis.' }, { status: 500 });
   }
 }
 
 export async function POST(request: NextRequest) {
+  const csrfErr = assertSameOrigin(request);
+  if (csrfErr) return csrfErr;
+
   const session = await getServerSession();
   const accessToken = await getServerAccessToken();
 
@@ -37,16 +37,16 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 });
   }
 
-  if (session.authSource === 'dev_local') {
-    return NextResponse.json(
-      { error: 'Faça login com uma conta real da grimcoach-api para criar perfis no banco.' },
-      { status: 400 }
-    );
-  }
+  const ip = getClientIp(request);
+  const rateErr = checkRateLimit(`create-profile:${session.id}:${ip}`, {
+    max: 20,
+    windowMs: 60 * 60 * 1000,
+  });
+  if (rateErr) return rateErr;
 
   const body = await request.json().catch(() => null);
   const nickname = typeof body?.nickname === 'string' ? body.nickname.trim() : '';
-  const avatarIcon = typeof body?.avatarIcon === 'string' ? body.avatarIcon.trim() : '🦁';
+  const avatarIcon = typeof body?.avatarIcon === 'string' ? body.avatarIcon.trim().slice(0, 8) : '🦁';
 
   if (nickname.length < 2 || nickname.length > 40) {
     return NextResponse.json(

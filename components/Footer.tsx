@@ -100,6 +100,11 @@ export const Footer: React.FC<FooterProps> = ({ onOpenContributeModal }) => {
                   Criar Conta
                 </Link>
               </li>
+              <li>
+                <Link href="/termos" className="hover:text-[#4F46E5] transition-colors">
+                  Termos e Privacidade
+                </Link>
+              </li>
               {onOpenContributeModal && (
                 <li>
                   <button

@@ -301,7 +301,9 @@ export default function LoginClient({
 
           <div className="pt-4 border-t border-slate-100 flex items-center justify-center gap-2 text-xs text-slate-400">
             <ShieldCheck className="w-4 h-4 text-[#10B981]" />
-            <span>Sessão protegida com cookies seguros e conformidade LGPD</span>
+            <Link href="/termos" className="hover:text-[#4F46E5] transition-colors">
+              Termos de Licença e Privacidade
+            </Link>
           </div>
         </div>
 

@@ -21,14 +21,14 @@ export default async function AppPage() {
   let initialProfiles: ChildProfileData[] = [];
   let initialError: string | null = null;
 
-  if (session.authSource === 'main_api' && accessToken) {
+  if (accessToken) {
     try {
       initialProfiles = await listProfilesFromMainApi(accessToken);
     } catch (err) {
       initialError =
         err instanceof MainApiError
           ? err.message
-          : 'Não foi possível carregar os dados clínicos da grimcoach-api.';
+          : 'Não foi possível carregar os dados clínicos.';
     }
   }
 
@@ -53,8 +53,8 @@ export default async function AppPage() {
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 max-w-xl">
               {specialist
-                ? 'Acompanhe resultados anônimos de pré/pós-teste e sessões, ou acesse a curadoria FACS.'
-                : 'Acompanhe o progresso do pré-teste ao pós-teste por apelido e código GRIM-XXXX.'}
+                ? 'Acompanhe avaliações e sessões de treino ou acesse a curadoria FACS.'
+                : 'Acompanhe o desempenho nas avaliações e nas sessões de treino.'}
             </p>
           </div>
 
@@ -79,12 +79,11 @@ export default async function AppPage() {
           </div>
         </div>
 
-        {/* Painel Completo de Análise Pré/Pós-teste & Sessões (Anônimo) */}
+        {/* Painel de Análise Pré/Pós-teste & Sessões */}
         <ClinicalAnalyticsDashboard
           initialProfiles={initialProfiles}
           initialError={initialError}
           isSpecialist={specialist}
-          isDevLocal={session.authSource === 'dev_local'}
         />
 
         {/* Atalhos Úteis */}
@@ -99,9 +98,9 @@ export default async function AppPage() {
                   Como usar no Aplicativo Android
                 </h3>
                 <p className="text-xs text-slate-500 leading-relaxed">
-                  Gere o código anônimo <span className="font-mono font-bold">GRIM-XXXX</span>{' '}
-                  acima e insira-o no aplicativo mobile GrimCoach. O jogo funciona 100% offline e
-                  sincroniza pré-teste, fases e pós-teste assim que conectar à internet.
+                  Gere um código <span className="font-mono font-bold">GRIM-XXXX</span> acima e
+                  insira no aplicativo mobile. O jogo funciona offline e sincroniza os resultados
+                  automaticamente quando houver internet.
                 </p>
               </div>
               <Link

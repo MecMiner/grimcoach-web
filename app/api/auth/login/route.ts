@@ -1,22 +1,33 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { loginWithMainApi, MainApiError } from '@/lib/main-api';
+import { assertSameOrigin, checkRateLimit, getClientIp } from '@/lib/security';
 import { persistSessionFromLogin } from '@/lib/session';
 
 export async function POST(request: NextRequest) {
+  const csrfErr = assertSameOrigin(request);
+  if (csrfErr) return csrfErr;
+
   try {
     const body = await request.json().catch(() => null);
     const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
     const password = typeof body?.password === 'string' ? body.password : '';
 
-    if (!email || !email.includes('@') || !password) {
+    if (!email || !email.includes('@') || !password || password.length > 200) {
       return NextResponse.json(
         { error: 'Por favor, informe um e-mail válido e sua senha.' },
         { status: 400 }
       );
     }
 
-    const { data, source } = await loginWithMainApi(email, password);
-    const sessionUser = await persistSessionFromLogin(data, source);
+    const ip = getClientIp(request);
+    const rateErr = checkRateLimit(`login:${ip}:${email}`, {
+      max: 10,
+      windowMs: 15 * 60 * 1000,
+    });
+    if (rateErr) return rateErr;
+
+    const data = await loginWithMainApi(email, password);
+    const sessionUser = await persistSessionFromLogin(data);
 
     return NextResponse.json({
       user: sessionUser,

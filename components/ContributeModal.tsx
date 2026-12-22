@@ -857,22 +857,25 @@ export const ContributeModal: React.FC<ModalBaseProps> = ({ isOpen, onClose }) =
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-600 space-y-2 max-h-40 overflow-y-auto leading-relaxed">
+              <div className="p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-600 space-y-2 leading-relaxed">
                 <div className="font-bold text-[#0F172A] flex items-center gap-1.5 pb-1 border-b border-slate-200">
                   <ShieldCheck className="w-4 h-4 text-[#10B981]" />
-                  <span>Finalidade e Proteção de Dados (GrimCoach — v1.0-2026)</span>
+                  <span>Termo de Consentimento (v1.0-2026)</span>
                 </div>
                 <p>
-                  <strong>1. Destinação:</strong> O vídeo será utilizado exclusivamente na pesquisa e
-                  alimentação do aplicativo GrimCoach voltado à habilitação socioemocional no autismo (TEA).
+                  O vídeo enviado será usado exclusivamente na pesquisa GrimCoach. Após o recorte,
+                  você receberá uma chave por e-mail para revisar e aprovar ou descartar cada foto.
                 </p>
                 <p>
-                  <strong>2. Controle do Voluntário:</strong> Após o recorte automático, você receberá uma
-                  chave única para revisar e aprovar ou descartar cada imagem gerada antes da auditoria FACS.
-                </p>
-                <p>
-                  <strong>3. Anonimização:</strong> Seu e-mail não é exibido no aplicativo nem para
-                  especialistas; cada participante é identificado apenas por um código anônimo (`VOL-...`).
+                  Consulte todos os detalhes em{' '}
+                  <Link
+                    href="/termos"
+                    target="_blank"
+                    className="font-bold text-[#4F46E5] hover:underline"
+                  >
+                    Termos de Licença e Privacidade
+                  </Link>
+                  .
                 </p>
               </div>
 

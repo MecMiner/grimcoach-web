@@ -40,9 +40,9 @@ async function parseMainApiError(res: Response, fallback: string): Promise<MainA
 
 async function mainApiFetch<T>(
   path: string,
-  options: RequestInit & { accessToken?: string; internalKey?: boolean; timeoutMs?: number } = {}
+  options: RequestInit & { accessToken?: string; timeoutMs?: number } = {}
 ): Promise<T> {
-  const { accessToken, internalKey = false, timeoutMs = 12000, headers, ...rest } = options;
+  const { accessToken, timeoutMs = 12000, headers, ...rest } = options;
   const mergedHeaders: Record<string, string> = {
     'Content-Type': 'application/json',
     ...((headers as Record<string, string>) || {}),
@@ -50,9 +50,6 @@ async function mainApiFetch<T>(
 
   if (accessToken) {
     mergedHeaders.Authorization = `Bearer ${accessToken}`;
-  }
-  if (internalKey && SERVER_ENV.mainApiKey) {
-    mergedHeaders['X-API-Key'] = SERVER_ENV.mainApiKey;
   }
 
   try {
@@ -71,7 +68,7 @@ async function mainApiFetch<T>(
   } catch (err) {
     if (err instanceof MainApiError) throw err;
     throw new MainApiError(
-      'Não foi possível conectar ao servidor principal (grimcoach-api). Verifique se ele está online.',
+      'Serviço de autenticação temporariamente indisponível. Tente novamente em instantes.',
       503,
       true,
       'MAIN_API_OFFLINE'
@@ -90,76 +87,67 @@ function buildWebDeviceInfo(seed: string) {
 export async function loginWithMainApi(
   email: string,
   password: string
-): Promise<{ data: AuthLoginResponse; source: 'main_api' | 'dev_local' }> {
+): Promise<AuthLoginResponse> {
   const normalizedEmail = email.trim().toLowerCase();
 
-  try {
-    const data = await mainApiFetch<AuthLoginResponse>('/api/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({
-        email: normalizedEmail,
-        password,
-        deviceInfo: buildWebDeviceInfo(normalizedEmail),
-      }),
-    });
+  const data = await mainApiFetch<AuthLoginResponse>('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({
+      email: normalizedEmail,
+      password,
+      deviceInfo: buildWebDeviceInfo(normalizedEmail),
+    }),
+  });
 
-    if (!data?.accessToken || !data?.guardian?.role) {
-      throw new MainApiError('Resposta de autenticação inesperada do servidor.', 502);
-    }
-
-    return { data, source: 'main_api' };
-  } catch (err) {
-    if (err instanceof MainApiError && !err.isOffline) {
-      throw err;
-    }
-
-    if (
-      SERVER_ENV.isDevAuthEnabled &&
-      normalizedEmail === SERVER_ENV.devSpecialistEmail &&
-      password === SERVER_ENV.devSpecialistPassword
-    ) {
-      return {
-        source: 'dev_local',
-        data: {
-          accessToken: `dev-access-${crypto.randomBytes(12).toString('hex')}`,
-          refreshToken: `dev-refresh-${crypto.randomBytes(12).toString('hex')}`,
-          expiresInSeconds: 60 * 60 * 8,
-          guardian: {
-            id: 'dev_specialist_01',
-            name: 'Especialista FACS (Dev)',
-            email: normalizedEmail,
-            role: 'specialist',
-            institution: 'GrimCoach • Ambiente Local',
-          },
-          linkedProfiles: [],
-        },
-      };
-    }
-
-    if (err instanceof MainApiError) throw err;
-    throw new MainApiError('Falha ao conectar ao servidor de autenticação.', 503, true);
+  if (!data?.accessToken || !data?.guardian?.role) {
+    throw new MainApiError('Resposta de autenticação inesperada do servidor.', 502);
   }
+
+  return data;
 }
 
-export async function registerWithMainApi(input: {
+/** Cadastro público: cria SEMPRE e exclusivamente conta de família (role: "parent"). */
+export async function registerFamilyInMainApi(input: {
   name: string;
   email: string;
   password: string;
-  institution?: string;
-  role?: AuthRole;
 }): Promise<AuthLoginResponse> {
   const normalizedEmail = input.email.trim().toLowerCase();
-  const isPrivileged = input.role === 'specialist' || input.role === 'admin';
 
   return mainApiFetch<AuthLoginResponse>('/api/auth/register', {
     method: 'POST',
-    internalKey: isPrivileged,
+    body: JSON.stringify({
+      name: input.name.trim(),
+      email: normalizedEmail,
+      password: input.password,
+      role: 'parent',
+      deviceInfo: buildWebDeviceInfo(normalizedEmail),
+    }),
+  });
+}
+
+/** Criação privilegiada de conta de especialista autenticada exclusivamente pelo usuário admin. */
+export async function createSpecialistAsAdminInMainApi(
+  adminAccessToken: string,
+  input: {
+    name: string;
+    email: string;
+    password: string;
+    institution?: string;
+    role?: 'specialist' | 'admin';
+  }
+): Promise<AuthLoginResponse> {
+  const normalizedEmail = input.email.trim().toLowerCase();
+
+  return mainApiFetch<AuthLoginResponse>('/api/auth/register', {
+    method: 'POST',
+    accessToken: adminAccessToken,
     body: JSON.stringify({
       name: input.name.trim(),
       email: normalizedEmail,
       password: input.password,
       institution: input.institution?.trim() || '',
-      role: input.role || 'parent',
+      role: input.role === 'admin' ? 'admin' : 'specialist',
       deviceInfo: buildWebDeviceInfo(normalizedEmail),
     }),
   });
@@ -189,24 +177,22 @@ export async function logoutFromMainApi(
       timeoutMs: 5000,
     });
   } catch {
-    // limpeza de cookies locais deve ocorrer mesmo se a API estiver indisponível
+    // cookies locais são limpos mesmo se a API estiver offline
   }
 }
 
 export async function updateMeInMainApi(
   accessToken: string,
   updates: { name?: string; institution?: string }
-): Promise<{ guardian: { id: string; name: string; email: string; role: AuthRole; institution?: string } }> {
+): Promise<{
+  guardian: { id: string; name: string; email: string; role: AuthRole; institution?: string };
+}> {
   return mainApiFetch('/api/auth/me', {
     method: 'PATCH',
     accessToken,
     body: JSON.stringify(updates),
   });
 }
-
-// ==========================================
-// PERFIS ANÔNIMOS, PRÉ/PÓS-TESTE E SESSÕES
-// ==========================================
 
 export async function listProfilesFromMainApi(accessToken: string): Promise<ChildProfileData[]> {
   const res = await mainApiFetch<{ profiles: ChildProfileData[] }>('/api/profiles', {
@@ -220,7 +206,6 @@ export async function createProfileInMainApi(
   accessToken: string,
   input: { nickname: string; avatarIcon?: string }
 ): Promise<ChildProfileData> {
-  // Estudo anônimo: salva o apelido/código também em `name` para nunca coletar nome civil real
   const alias = input.nickname.trim();
   return mainApiFetch<ChildProfileData>('/api/profiles', {
     method: 'POST',

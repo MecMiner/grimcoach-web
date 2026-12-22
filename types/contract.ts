@@ -171,7 +171,7 @@ export interface WebSessionUser {
   role: AuthRole;
   institution?: string;
   linkedProfiles: LinkedChildProfile[];
-  authSource: 'main_api' | 'dev_local';
+  authSource: 'main_api';
   expiresAt: number; // epoch ms
 }
 

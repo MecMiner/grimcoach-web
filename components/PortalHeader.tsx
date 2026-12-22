@@ -9,7 +9,7 @@ import { WebSessionUser } from '@/types';
 
 interface PortalHeaderProps {
   initialUser: WebSessionUser;
-  activeArea: 'especialista' | 'app';
+  activeArea: 'especialista' | 'app' | 'admin';
 }
 
 export default function PortalHeader({ initialUser, activeArea }: PortalHeaderProps) {
@@ -118,16 +118,23 @@ export default function PortalHeader({ initialUser, activeArea }: PortalHeaderPr
                 >
                   Curadoria FACS
                 </Link>
+                {user.role === 'admin' && (
+                  <Link
+                    href="/admin"
+                    className={`px-3 py-1.5 rounded-lg transition-colors ${
+                      activeArea === 'admin'
+                        ? 'bg-indigo-50 text-[#4F46E5]'
+                        : 'text-slate-500 hover:text-slate-900'
+                    }`}
+                  >
+                    Especialistas
+                  </Link>
+                )}
               </nav>
             )}
           </div>
 
           <div className="flex items-center gap-2.5">
-            {user.authSource === 'dev_local' && (
-              <span className="hidden lg:inline-flex items-center px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-[10px] font-bold text-amber-700">
-                Modo Dev
-              </span>
-            )}
 
             <button
               type="button"

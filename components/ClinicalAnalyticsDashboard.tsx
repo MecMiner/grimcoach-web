@@ -16,7 +16,6 @@ import {
   Plus,
   RefreshCw,
   Search,
-  ShieldCheck,
   Sparkles,
   Star,
   TrendingUp,
@@ -35,7 +34,6 @@ interface ClinicalAnalyticsDashboardProps {
   initialProfiles: ChildProfileData[];
   initialError?: string | null;
   isSpecialist: boolean;
-  isDevLocal?: boolean;
 }
 
 const AVATAR_OPTIONS = ['🦁', '🐼', '🦊', '🐨', '🐸', '🦄', '🚀', '🌟', '🐙', '🐢'];
@@ -105,7 +103,6 @@ export default function ClinicalAnalyticsDashboard({
   initialProfiles,
   initialError = null,
   isSpecialist,
-  isDevLocal = false,
 }: ClinicalAnalyticsDashboardProps) {
   const [profiles, setProfiles] = useState<ChildProfileData[]>(initialProfiles);
   const [searchQuery, setSearchQuery] = useState('');
@@ -421,21 +418,15 @@ export default function ClinicalAnalyticsDashboard({
     <div className="space-y-6">
       {/* Cabeçalho da Seção */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200">
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-xl sm:text-2xl font-black text-[#0F172A] tracking-tight flex items-center gap-2">
-              <BarChart3 className="w-6 h-6 text-[#4F46E5]" />
-              <span>Análise de Pré-teste, Pós-teste & Evolução</span>
-            </h2>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-50 text-[#4F46E5] border border-indigo-100 text-[11px] font-bold">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              Estudo Anônimo (Apelido + GRIM-XXXX)
-            </span>
-          </div>
+        <div className="space-y-1">
+          <h2 className="text-xl sm:text-2xl font-black text-[#0F172A] tracking-tight flex items-center gap-2">
+            <BarChart3 className="w-6 h-6 text-[#4F46E5]" />
+            <span>Pré-teste, Pós-teste & Evolução</span>
+          </h2>
           <p className="text-xs text-slate-500">
             {isSpecialist
-              ? 'Acompanhamento longitudinal anonimizado de todos os participantes sincronizados pelo aplicativo mobile.'
-              : 'Acompanhe o desempenho no pré-teste, nas sessões de treino e no pós-teste usando apenas apelidos e códigos anônimos.'}
+              ? 'Acompanhamento das avaliações e sessões dos participantes.'
+              : 'Acompanhe o desempenho nas avaliações e sessões de treino.'}
           </p>
         </div>
 
@@ -446,7 +437,7 @@ export default function ClinicalAnalyticsDashboard({
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-indigo-700 text-white text-xs font-bold shadow-md shadow-indigo-500/20 active:scale-95 transition-all"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Novo Perfil Anônimo</span>
+            <span>Novo Perfil</span>
           </button>
 
           <button
@@ -481,17 +472,6 @@ export default function ClinicalAnalyticsDashboard({
         </div>
       </div>
 
-      {isDevLocal && (
-        <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
-          <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-          <span>
-            Você entrou com o login local de desenvolvimento. Para visualizar, criar ou vincular
-            participantes reais do MongoDB Atlas, faça login ou crie uma conta conectada à{' '}
-            <strong>grimcoach-api</strong>.
-          </span>
-        </div>
-      )}
-
       {feedback && (
         <div
           className={`p-3.5 rounded-2xl border text-xs font-bold flex items-center gap-2 ${
@@ -517,7 +497,7 @@ export default function ClinicalAnalyticsDashboard({
             <Users className="w-4 h-4 text-[#4F46E5]" />
           </div>
           <p className="text-2xl font-black text-[#0F172A]">{stats.total}</p>
-          <p className="text-[11px] text-slate-500">Perfis anônimos monitorados</p>
+          <p className="text-[11px] text-slate-500">Perfis monitorados</p>
         </div>
 
         <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs space-y-1">
@@ -782,14 +762,12 @@ export default function ClinicalAnalyticsDashboard({
           <Sparkles className="w-10 h-10 text-slate-300 mx-auto" />
           <h3 className="text-base font-bold text-[#0F172A]">
             {profiles.length === 0
-              ? 'Nenhum participante anônimo cadastrado ainda'
-              : 'Nenhum participante encontrado com os filtros atuais'}
+              ? 'Nenhum perfil cadastrado ainda'
+              : 'Nenhum perfil encontrado com os filtros atuais'}
           </h3>
           <p className="text-xs text-slate-500 max-w-md mx-auto">
-            Crie um perfil usando apenas um <strong>apelido ou numeração</strong> (ex.:{' '}
-            <span className="font-mono">PART-001</span>) para gerar o código{' '}
-            <span className="font-mono font-bold">GRIM-XXXX</span> ou vincule um código já criado no
-            aplicativo mobile.
+            Crie um perfil para gerar o código <span className="font-mono font-bold">GRIM-XXXX</span>{' '}
+            ou vincule um código já utilizado no aplicativo mobile.
           </p>
         </div>
       )}
@@ -804,9 +782,9 @@ export default function ClinicalAnalyticsDashboard({
           >
             <div className="flex items-start justify-between">
               <div>
-                <h3 className="text-base font-bold text-[#0F172A]">Novo Participante Anônimo</h3>
+                <h3 className="text-base font-bold text-[#0F172A]">Novo Perfil</h3>
                 <p className="text-xs text-slate-500">
-                  Use apenas apelido ou numeração (nunca o nome completo da criança).
+                  Escolha um apelido ou código identificador para o aplicativo.
                 </p>
               </div>
               <button
@@ -822,7 +800,7 @@ export default function ClinicalAnalyticsDashboard({
             <form onSubmit={handleCreateAnonymousProfile} className="space-y-4">
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-700 block">
-                  Apelido ou Numeração do Estudo *
+                  Apelido ou Código *
                 </label>
                 <input
                   type="text"
@@ -966,8 +944,8 @@ export default function ClinicalAnalyticsDashboard({
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-500">
-                    Relatório clínico anônimo • Nível {selectedProfile.playerLevel} •{' '}
-                    {selectedProfile.totalSessionsPlayed} sessões concluídas
+                    Nível {selectedProfile.playerLevel} • {selectedProfile.totalSessionsPlayed}{' '}
+                    sessões concluídas
                   </p>
                 </div>
               </div>

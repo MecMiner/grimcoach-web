@@ -23,10 +23,18 @@ export function encodeSessionToken(user: WebSessionUser): string {
 export function decodeSessionToken(token: string | undefined): WebSessionUser | null {
   if (!token || !token.includes('.')) return null;
 
-  const [payloadB64, providedSig] = token.split('.');
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [payloadB64, providedSig] = parts;
   if (!payloadB64 || !providedSig) return null;
 
-  const expectedSig = signPayload(payloadB64);
+  let expectedSig: string;
+  try {
+    expectedSig = signPayload(payloadB64);
+  } catch {
+    return null;
+  }
+
   const providedBuf = Buffer.from(providedSig, 'utf8');
   const expectedBuf = Buffer.from(expectedSig, 'utf8');
 
@@ -34,9 +42,11 @@ export function decodeSessionToken(token: string | undefined): WebSessionUser | 
   if (!crypto.timingSafeEqual(providedBuf, expectedBuf)) return null;
 
   try {
-    const parsed = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as WebSessionUser;
+    const parsed = JSON.parse(
+      Buffer.from(payloadB64, 'base64url').toString('utf8')
+    ) as WebSessionUser;
     if (!parsed || !parsed.id || !parsed.email || !parsed.role) return null;
-    if (typeof parsed.expiresAt === 'number' && Date.now() > parsed.expiresAt) return null;
+    if (typeof parsed.expiresAt !== 'number' || Date.now() > parsed.expiresAt) return null;
     return parsed;
   } catch {
     return null;
@@ -54,10 +64,9 @@ export function buildCookieOptions(maxAgeSeconds: number) {
 }
 
 export async function persistSessionFromLogin(
-  loginData: AuthLoginResponse,
-  authSource: 'main_api' | 'dev_local' = 'main_api'
+  loginData: AuthLoginResponse
 ): Promise<WebSessionUser> {
-  const maxAge = Math.max(300, loginData.expiresInSeconds || 86400);
+  const maxAge = Math.max(300, Math.min(60 * 60 * 24 * 7, loginData.expiresInSeconds || 86400));
   const sessionUser: WebSessionUser = {
     id: loginData.guardian.id,
     name: loginData.guardian.name,
@@ -65,7 +74,7 @@ export async function persistSessionFromLogin(
     role: loginData.guardian.role,
     institution: loginData.guardian.institution,
     linkedProfiles: loginData.linkedProfiles || [],
-    authSource,
+    authSource: 'main_api',
     expiresAt: Date.now() + maxAge * 1000,
   };
 
@@ -114,7 +123,11 @@ export async function updateServerSessionUser(
 
   const remainingSeconds = Math.max(60, Math.floor((updated.expiresAt - Date.now()) / 1000));
   const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE_NAME, encodeSessionToken(updated), buildCookieOptions(remainingSeconds));
+  cookieStore.set(
+    SESSION_COOKIE_NAME,
+    encodeSessionToken(updated),
+    buildCookieOptions(remainingSeconds)
+  );
   return updated;
 }
 
@@ -134,4 +147,8 @@ export async function clearSessionCookies(): Promise<void> {
 
 export function isSpecialistRole(role: AuthRole | string | undefined): boolean {
   return role === 'specialist' || role === 'admin';
+}
+
+export function isAdminRole(role: AuthRole | string | undefined): boolean {
+  return role === 'admin';
 }

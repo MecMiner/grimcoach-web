@@ -25,10 +25,6 @@ export async function GET(
     return NextResponse.json({ error: 'Identificador de perfil inválido.' }, { status: 400 });
   }
 
-  if (session.authSource === 'dev_local') {
-    return NextResponse.json({ assessments: [], sessions: [] });
-  }
-
   try {
     const [assessments, sessions] = await Promise.all([
       listProfileAssessmentsFromMainApi(accessToken, cleanId),
