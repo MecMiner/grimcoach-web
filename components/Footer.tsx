@@ -56,13 +56,14 @@ export const Footer: React.FC<FooterProps> = ({ onOpenContributeModal }) => {
                   <span className="inline-block w-2 h-2 rounded-full bg-[#10B981]" />
                 </div>
                 <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
-                  Habilitação Facial & TEA
+                  Expressões Faciais &amp; TEA
                 </span>
               </div>
             </div>
 
             <p className="text-xs text-slate-400 max-w-sm leading-relaxed">
-              Plataforma gamificada para habilitação cognitiva e reconhecimento de expressões faciais voltada para pessoas com Transtorno do Espectro Autista.
+              Jogos e atividades para apoiar crianças com Transtorno do Espectro Autista no
+              reconhecimento e na prática das expressões faciais.
             </p>
 
             <div className="flex items-center gap-2 text-xs text-[#10B981]">
@@ -112,7 +113,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenContributeModal }) => {
                     onClick={onOpenContributeModal}
                     className="text-indigo-400 hover:text-indigo-300 transition-colors"
                   >
-                    Ajude-nos a melhorar (Dataset)
+                    Ajudar com um vídeo
                   </button>
                 </li>
               )}

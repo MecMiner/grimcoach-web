@@ -43,21 +43,21 @@ export const DownloadAppSection: React.FC<DownloadAppSectionProps> = ({
             </div>
 
             <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight leading-tight">
-              Baixe o <span className="text-[#4F46E5]">GrimCoach</span> e acompanhe cada evolução.
+              Baixe o <span className="text-[#4F46E5]">GrimCoach</span> e acompanhe cada conquista.
             </h2>
 
             <p className="text-base text-slate-600 leading-relaxed max-w-2xl">
-              Leve o treino de expressões faciais para o dia a dia no celular e acompanhe os
-              resultados das fases e avaliações diretamente pelo portal web.
+              Com o aplicativo no celular, a criança pratica brincando e você acompanha o progresso
+              e pode compartilhar a evolução com professores ou terapeutas quando quiser.
             </p>
 
-            {/* 3 Passos Diretos */}
+            {/* 3 Passos Simples */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
               <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200/90 space-y-1">
                 <span className="text-[11px] font-black text-[#4F46E5] font-mono">01</span>
                 <h3 className="text-sm font-bold text-[#0F172A]">Crie sua conta</h3>
                 <p className="text-xs text-slate-500">
-                  Cadastre sua conta e gere o código de vínculo do perfil.
+                  Cadastre sua conta e gere um código para conectar o celular.
                 </p>
               </div>
 
@@ -65,15 +65,15 @@ export const DownloadAppSection: React.FC<DownloadAppSectionProps> = ({
                 <span className="text-[11px] font-black text-[#10B981] font-mono">02</span>
                 <h3 className="text-sm font-bold text-[#0F172A]">Instale no Android</h3>
                 <p className="text-xs text-slate-500">
-                  Jogue as 10 fases com feedback facial mesmo offline.
+                  Jogue todas as fases mesmo quando estiver sem internet.
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200/90 space-y-1">
                 <span className="text-[11px] font-black text-[#F97316] font-mono">03</span>
-                <h3 className="text-sm font-bold text-[#0F172A]">Veja os resultados</h3>
+                <h3 className="text-sm font-bold text-[#0F172A]">Acompanhe juntos</h3>
                 <p className="text-xs text-slate-500">
-                  Compare pré-teste, sessões e pós-teste no portal.
+                  Veja a evolução e compartilhe com quem acompanha a criança.
                 </p>
               </div>
             </div>
@@ -111,9 +111,9 @@ export const DownloadAppSection: React.FC<DownloadAppSectionProps> = ({
                   </div>
                   <div>
                     <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-300 block">
-                      Android • APK
+                      Aplicativo Android
                     </span>
-                    <h3 className="text-xl font-black tracking-tight">GrimCoach App</h3>
+                    <h3 className="text-xl font-black tracking-tight">GrimCoach</h3>
                   </div>
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-mono font-bold text-emerald-300">
@@ -124,15 +124,15 @@ export const DownloadAppSection: React.FC<DownloadAppSectionProps> = ({
               <ul className="space-y-2.5 text-xs text-slate-300">
                 <li className="flex items-center gap-2.5">
                   <WifiOff className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>Funciona 100% offline com sincronização automática</span>
+                  <span>Funciona mesmo sem internet e atualiza quando conectar</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
-                  <span>Pré-teste, 9 fases gamificadas e Pós-teste (Fase 10)</span>
+                  <span>10 fases com jogos, mascote e atividades divertidas</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Sparkles className="w-4 h-4 text-indigo-400 shrink-0" />
-                  <span>Feedback visual imediato com câmera no dispositivo</span>
+                  <span>Acompanhamento fácil da evolução pelo site</span>
                 </li>
               </ul>
 
@@ -144,7 +144,7 @@ export const DownloadAppSection: React.FC<DownloadAppSectionProps> = ({
                   className="w-full py-3.5 px-5 rounded-2xl bg-[#10B981] hover:bg-emerald-500 text-white text-sm font-extrabold shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2.5 transition-all active:scale-95"
                 >
                   <Download className="w-5 h-5" />
-                  <span>Baixar Aplicativo (APK)</span>
+                  <span>Baixar Aplicativo</span>
                 </a>
               ) : (
                 <div className="space-y-2.5">
@@ -157,7 +157,7 @@ export const DownloadAppSection: React.FC<DownloadAppSectionProps> = ({
                     <span>Download disponível em breve</span>
                   </button>
                   <p className="text-[11px] text-slate-400 text-center">
-                    O build Android será liberado aqui em breve.
+                    O aplicativo para Android será liberado aqui em breve.
                   </p>
                 </div>
               )}

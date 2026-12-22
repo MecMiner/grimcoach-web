@@ -460,7 +460,7 @@ export const ContributeModal: React.FC<ModalBaseProps> = ({ isOpen, onClose }) =
               <h2 id="contribute-modal-title" className="text-base font-bold text-[#0F172A]">
                 Ajude-nos a Melhorar o GrimCoach
               </h2>
-              <p className="text-xs text-slate-500 font-medium">Envio de Vídeo para o Dataset Clínico</p>
+              <p className="text-xs text-slate-500 font-medium">Compartilhe uma expressão em vídeo</p>
             </div>
           </div>
           <button
@@ -519,9 +519,9 @@ export const ContributeModal: React.FC<ModalBaseProps> = ({ isOpen, onClose }) =
           {step === 'select_emotion' && (
             <div className="space-y-4">
               <div>
-                <h3 className="text-sm font-bold text-[#0F172A]">Qual expressão você deseja demonstrar?</h3>
+                <h3 className="text-sm font-bold text-[#0F172A]">Qual expressão você deseja gravar?</h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Selecione uma das 8 expressões padronizadas pelo protocolo FACS do GrimCoach.
+                  Escolha uma das expressões abaixo para ajudar a enriquecer os jogos das crianças.
                 </p>
               </div>
 
@@ -551,15 +551,15 @@ export const ContributeModal: React.FC<ModalBaseProps> = ({ isOpen, onClose }) =
               {selectedEmotionDetails && (
                 <div className="p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-200 text-xs space-y-1.5">
                   <span className="font-bold text-[#0F172A] block">
-                    Action Units (AUs) de {selectedEmotionDetails.label}:
+                    Dicas para fazer {selectedEmotionDetails.label}:
                   </span>
                   <div className="flex flex-wrap gap-1.5">
-                    {selectedEmotionDetails.actionUnits.map((au, idx) => (
+                    {selectedEmotionDetails.keyFeatures.map((tip, idx) => (
                       <span
                         key={idx}
-                        className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600 font-medium text-[11px]"
+                        className="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-600 font-medium text-[11px]"
                       >
-                        {au}
+                        {tip}
                       </span>
                     ))}
                   </div>
@@ -702,7 +702,7 @@ export const ContributeModal: React.FC<ModalBaseProps> = ({ isOpen, onClose }) =
                         {countdown !== null && (
                           <div className="absolute inset-0 bg-slate-950/55 flex flex-col items-center justify-center text-white">
                             <span className="text-xs font-bold uppercase tracking-wider text-indigo-200">
-                              Prepare o rosto neutro...
+                              Comece com o rosto relaxado...
                             </span>
                             <span className="text-5xl font-black mt-1">{countdown}</span>
                           </div>
@@ -726,8 +726,8 @@ export const ContributeModal: React.FC<ModalBaseProps> = ({ isOpen, onClose }) =
                                 }`}
                               >
                                 {isBaselinePhase
-                                  ? '1/2 • Mantenha o rosto NEUTRO (calibragem)...'
-                                  : `2/2 • Faça a expressão de ${selectedEmotionDetails?.label.toUpperCase()} agora!`}
+                                  ? '1/2 • Mantenha o rosto relaxado...'
+                                  : `2/2 • Agora faça a expressão de ${selectedEmotionDetails?.label.toUpperCase()}!`}
                               </div>
                               <div className="w-full h-1.5 bg-white/25 rounded-full overflow-hidden">
                                 <div
@@ -750,7 +750,7 @@ export const ContributeModal: React.FC<ModalBaseProps> = ({ isOpen, onClose }) =
                               className="px-5 py-2.5 rounded-xl bg-[#F97316] hover:bg-orange-600 disabled:opacity-50 text-white text-xs font-bold transition-all shadow-md shadow-[#F97316]/20 flex items-center gap-2 active:scale-95"
                             >
                               <span className="w-2.5 h-2.5 rounded-full bg-white" />
-                              <span>Começar Gravação Guiada (6s)</span>
+                              <span>Iniciar Gravação (6s)</span>
                             </button>
                           ) : (
                             <button
@@ -804,11 +804,11 @@ export const ContributeModal: React.FC<ModalBaseProps> = ({ isOpen, onClose }) =
               <div>
                 <h3 className="text-sm font-bold text-[#0F172A] flex items-center gap-2">
                   <FileText className="w-4 h-4 text-[#4F46E5]" />
-                  <span>Dados de Contato e Termo Ético (LGPD)</span>
+                  <span>Contato e Autorização</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Seu e-mail é usado apenas para enviar a chave de acesso para você aprovar suas fotos.
-                  No dataset, você recebe um código anônimo.
+                  Enviaremos um link no seu e-mail para você conferir e aprovar suas fotos antes de
+                  entrarem no aplicativo.
                 </p>
               </div>
 
@@ -910,19 +910,15 @@ export const ContributeModal: React.FC<ModalBaseProps> = ({ isOpen, onClose }) =
               <div className="space-y-1">
                 <h3 className="text-lg font-bold text-[#0F172A]">
                   {jobStatus?.status_processamento === 'concluido'
-                    ? 'Processamento Concluído!'
+                    ? 'Suas fotos estão prontas!'
                     : jobStatus?.status_processamento === 'rejeitado'
-                    ? 'Expressão não confirmada pela IA'
+                    ? 'Não conseguimos identificar bem a expressão'
                     : jobStatus?.status_processamento === 'erro'
-                    ? 'Falha no processamento do vídeo'
-                    : 'Vídeo Recebido com Sucesso!'}
+                    ? 'Não foi possível processar o vídeo'
+                    : 'Vídeo recebido com sucesso!'}
                 </h3>
                 <p className="text-xs text-slate-500 max-w-md">
-                  Código anônimo:{' '}
-                  <span className="font-mono font-bold text-[#0F172A]">
-                    {submission.participant_code}
-                  </span>{' '}
-                  • Expressão:{' '}
+                  Expressão enviada:{' '}
                   <span className="font-bold text-[#4F46E5] capitalize">
                     {selectedEmotionDetails?.label}
                   </span>
@@ -932,31 +928,31 @@ export const ContributeModal: React.FC<ModalBaseProps> = ({ isOpen, onClose }) =
               {/* Card de Status ao Vivo */}
               <div className="w-full max-w-md p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200/90 text-left space-y-3 shadow-xs">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-slate-600">Status do Worker Py-Feat:</span>
+                  <span className="font-bold text-slate-600">Andamento:</span>
                   {(!jobStatus ||
                     jobStatus.status_processamento === 'na_fila' ||
                     jobStatus.status_processamento === 'processando') && (
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-[#4F46E5] font-bold">
                       <RefreshCw className="w-3 h-3 animate-spin" />
                       {jobStatus?.status_processamento === 'processando'
-                        ? 'Extraindo faces...'
-                        : 'Na fila de análise'}
+                        ? 'Preparando suas fotos...'
+                        : 'Aguardando na fila'}
                     </span>
                   )}
                   {jobStatus?.status_processamento === 'concluido' && (
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-[#10B981] font-bold">
                       <CheckCircle2 className="w-3 h-3" />
-                      {jobStatus.total_faces_salvas} recorte(s) pronto(s)
+                      {jobStatus.total_faces_salvas} foto(s) pronta(s)
                     </span>
                   )}
                   {jobStatus?.status_processamento === 'rejeitado' && (
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 font-bold">
-                      Rejeitado na triagem
+                      Tente gravar novamente
                     </span>
                   )}
                   {jobStatus?.status_processamento === 'erro' && (
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 font-bold">
-                      Erro técnico
+                      Falha temporária
                     </span>
                   )}
                 </div>

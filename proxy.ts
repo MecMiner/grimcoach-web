@@ -79,7 +79,8 @@ export async function proxy(request: NextRequest) {
 
   if (!session) {
     const loginUrl = new URL('/login', request.url);
-    loginUrl.searchParams.set('next', pathname);
+    const fullNext = `${pathname}${request.nextUrl.search || ''}`;
+    loginUrl.searchParams.set('next', fullNext);
     const response = NextResponse.redirect(loginUrl);
     if (rawCookie) {
       response.cookies.delete(SESSION_COOKIE_NAME);

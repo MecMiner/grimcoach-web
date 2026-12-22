@@ -140,7 +140,7 @@ export default async function ColaboradorPage({
       <header className="bg-white border-b border-slate-200 sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <Logo />
-          <span className="text-xs font-bold text-slate-400">Validação do Colaborador</span>
+          <span className="text-xs font-bold text-slate-400">Revisão de Fotos</span>
         </div>
       </header>
 

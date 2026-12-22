@@ -9,10 +9,18 @@ import { ChildProfileData } from '@/types';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AppPage() {
+export default async function AppPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
   const session = await getServerSession();
+  const params = await searchParams;
+  const rawLinkCode = typeof params.vincular === 'string' ? params.vincular.trim().toUpperCase() : '';
+
   if (!session) {
-    redirect('/login?next=/app');
+    const nextTarget = rawLinkCode ? `/app?vincular=${encodeURIComponent(rawLinkCode)}` : '/app';
+    redirect(`/login?next=${encodeURIComponent(nextTarget)}`);
   }
 
   const specialist = isSpecialistRole(session.role);
@@ -28,7 +36,7 @@ export default async function AppPage() {
       initialError =
         err instanceof MainApiError
           ? err.message
-          : 'Não foi possível carregar os dados clínicos.';
+          : 'Não foi possível carregar os dados no momento.';
     }
   }
 
@@ -36,15 +44,17 @@ export default async function AppPage() {
 
   return (
     <main className="min-h-screen bg-[#F8FAFC]">
-      <PortalHeader initialUser={session} activeArea="app" />
+      <div className="no-print">
+        <PortalHeader initialUser={session} activeArea="app" />
+      </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {/* Banner de Boas-Vindas */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xs">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xs no-print">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                {specialist ? 'Painel Clínico' : 'Painel GrimCoach'}
+                {specialist ? 'Área da Equipe' : 'Minha Área'}
               </span>
               <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
             </div>
@@ -53,8 +63,8 @@ export default async function AppPage() {
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 max-w-xl">
               {specialist
-                ? 'Acompanhe avaliações e sessões de treino ou acesse a curadoria FACS.'
-                : 'Acompanhe o desempenho nas avaliações e nas sessões de treino.'}
+                ? 'Acompanhe os resultados das avaliações e atividades ou acesse a curadoria de imagens.'
+                : 'Acompanhe a evolução nas atividades e compartilhe os resultados com quem cuida da criança.'}
             </p>
           </div>
 
@@ -65,7 +75,7 @@ export default async function AppPage() {
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-[#4F46E5] border border-indigo-200 text-xs font-bold transition-colors"
               >
                 <Award className="w-4 h-4" />
-                <span>Curadoria FACS de Imagens</span>
+                <span>Curadoria FACS</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             )}
@@ -74,40 +84,39 @@ export default async function AppPage() {
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold transition-colors"
             >
               <Smartphone className="w-4 h-4 text-[#10B981]" />
-              <span>Baixar App Mobile</span>
+              <span>Baixar App</span>
             </Link>
           </div>
         </div>
 
-        {/* Painel de Análise Pré/Pós-teste & Sessões */}
+        {/* Painel de Acompanhamento e Compartilhamento */}
         <ClinicalAnalyticsDashboard
           initialProfiles={initialProfiles}
           initialError={initialError}
           isSpecialist={specialist}
+          initialLinkCode={rawLinkCode}
         />
 
-        {/* Atalhos Úteis */}
+        {/* Atalhos para Família */}
         {!specialist && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2 no-print">
             <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-2xs flex flex-col justify-between space-y-4">
               <div className="space-y-2">
                 <div className="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-[#10B981]">
                   <Smartphone className="w-5 h-5" />
                 </div>
-                <h3 className="text-base font-bold text-[#0F172A]">
-                  Como usar no Aplicativo Android
-                </h3>
+                <h3 className="text-base font-bold text-[#0F172A]">Como conectar no celular</h3>
                 <p className="text-xs text-slate-500 leading-relaxed">
-                  Gere um código <span className="font-mono font-bold">GRIM-XXXX</span> acima e
-                  insira no aplicativo mobile. O jogo funciona offline e sincroniza os resultados
-                  automaticamente quando houver internet.
+                  Crie um perfil acima para gerar o código <span className="font-mono font-bold">GRIM-XXXX</span>{' '}
+                  e digite-o no aplicativo Android. As atividades funcionam mesmo sem internet e
+                  aparecem aqui automaticamente quando o celular conectar.
                 </p>
               </div>
               <Link
                 href="/#baixar-app"
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-[#10B981] hover:underline"
               >
-                <span>Ir para a seção de download do aplicativo</span>
+                <span>Ver página do aplicativo</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -118,18 +127,18 @@ export default async function AppPage() {
                   <KeyRound className="w-5 h-5" />
                 </div>
                 <h3 className="text-base font-bold text-[#0F172A]">
-                  Enviou um vídeo como voluntário?
+                  Enviou um vídeo para o projeto?
                 </h3>
                 <p className="text-xs text-slate-500 leading-relaxed">
-                  Use a chave de acesso recebida por e-mail para revisar e autorizar ou descartar
-                  os recortes faciais extraídos do seu vídeo.
+                  Use a chave recebida no seu e-mail para conferir e aprovar ou descartar as fotos
+                  geradas do seu vídeo.
                 </p>
               </div>
               <Link
                 href="/login?modo=colaborador"
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F97316] hover:underline"
               >
-                <span>Acessar revisão por chave</span>
+                <span>Conferir minhas fotos</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>

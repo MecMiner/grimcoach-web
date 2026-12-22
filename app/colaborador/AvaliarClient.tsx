@@ -195,11 +195,11 @@ export function AvaliarClient({
             <span>Voltar ao Login</span>
           </Link>
           <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">
-            Revisão das Suas Imagens
+            Confira suas Fotos
           </h1>
           <p className="text-xs text-slate-500">
-            Autorize quais recortes podem seguir para a auditoria FACS ou descarte qualquer foto que
-            preferir não compartilhar.
+            Escolha quais fotos você autoriza usar no aplicativo e descarte qualquer uma que
+            preferir não manter.
           </p>
         </div>
 
@@ -262,11 +262,11 @@ export function AvaliarClient({
             </div>
             <div>
               <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
-                Como funciona sua validação
+                Como funciona
               </h3>
               <p className="text-[11px] text-slate-500">
-                Você decide se autoriza ou descarta cada foto; a classificação clínica FACS fica com o
-                especialista.
+                Você escolhe quais fotos deseja autorizar ou descartar; depois nossa equipe faz a
+                revisão final.
               </p>
             </div>
           </div>
@@ -290,11 +290,11 @@ export function AvaliarClient({
             </div>
             <div className="p-3 rounded-2xl bg-white border border-slate-200/80 space-y-1">
               <span className="font-bold text-[#0F172A] flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#4F46E5]" /> 2. Classificação Clínica
+                <ShieldCheck className="w-3.5 h-3.5 text-[#4F46E5]" /> 2. Revisão da Equipe
               </span>
               <p className="text-[11px] text-slate-500 leading-relaxed">
-                A emoção e o nível de dificuldade (Nível 1 a 4) exibidos são uma pré-análise da IA e
-                serão conferidos pelo especialista FACS.
+                Depois que você autorizar, nossos especialistas conferem e organizam as fotos para os
+                jogos.
               </p>
             </div>
             <div className="p-3 rounded-2xl bg-white border border-slate-200/80 space-y-1">
@@ -313,21 +313,16 @@ export function AvaliarClient({
       <div className="flex flex-wrap items-center justify-between gap-3 bg-white px-5 py-3.5 rounded-2xl border border-slate-200 shadow-2xs text-xs">
         <div className="flex flex-wrap items-center gap-4 text-slate-600">
           <span>
-            Total de recortes: <strong className="text-[#0F172A]">{captures.length}</strong>
+            Fotos geradas: <strong className="text-[#0F172A]">{captures.length}</strong>
           </span>
           <span>
             Autorizadas por você:{' '}
             <strong className="text-[#4F46E5]">{volunteerApprovedCount}</strong>
           </span>
           <span>
-            Aprovadas no App: <strong className="text-[#10B981]">{approvedInAppCount}</strong>
+            Publicadas no App: <strong className="text-[#10B981]">{approvedInAppCount}</strong>
           </span>
         </div>
-        {captures[0]?.participantCode && (
-          <span className="font-mono text-[11px] text-slate-500">
-            Código anônimo: <strong className="text-[#0F172A]">{captures[0].participantCode}</strong>
-          </span>
-        )}
       </div>
 
       {feedback && (
@@ -432,7 +427,7 @@ export function AvaliarClient({
                         title={levelDef.description}
                         className="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 font-bold text-[10px]"
                       >
-                        {levelDef.shortLabel}
+                        {levelDef.intensityPt}
                       </span>
                     </div>
 
@@ -488,7 +483,7 @@ export function AvaliarClient({
                   {capture.approvedForApp ? (
                     <div className="pt-2 border-t border-slate-100 text-[11px] text-[#10B981] font-bold flex items-center gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>Publicada após auditoria FACS</span>
+                      <span>Já publicada no aplicativo</span>
                     </div>
                   ) : (
                     <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
@@ -581,7 +576,7 @@ export function AvaliarClient({
                   Expressão: {getEmotionDefinition(captureToReject.emotionLabel)?.label || captureToReject.emotionLabel}
                 </div>
                 <div className="text-slate-500">
-                  Classificação IA: {getDifficultyDefinition(captureToReject.difficultyLevel).shortLabel}
+                  Intensidade: {getDifficultyDefinition(captureToReject.difficultyLevel).intensityPt}
                 </div>
                 <span className="text-[10px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md font-semibold inline-block border border-amber-200">
                   Aplicado ao clicar em &ldquo;Confirmar Decisões&rdquo;

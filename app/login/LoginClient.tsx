@@ -241,7 +241,10 @@ export default function LoginClient({
 
               <div className="pt-2 text-center text-xs text-slate-500">
                 Ainda não tem conta?{' '}
-                <Link href="/cadastro" className="font-bold text-[#4F46E5] hover:underline">
+                <Link
+                  href={nextPath ? `/cadastro?next=${encodeURIComponent(nextPath)}` : '/cadastro'}
+                  className="font-bold text-[#4F46E5] hover:underline"
+                >
                   Criar conta
                 </Link>
               </div>
@@ -292,8 +295,8 @@ export default function LoginClient({
               <div className="p-3 bg-amber-50/70 border border-amber-200/80 rounded-xl text-xs text-amber-800 flex items-start gap-2">
                 <Sparkles className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <span>
-                  Como colaborador, você revisa seus recortes faciais e decide quais fotos autoriza ou
-                  prefere descartar antes da auditoria FACS.
+                  Use sua chave para conferir as fotos geradas do seu vídeo e escolher quais deseja
+                  autorizar.
                 </span>
               </div>
             </form>

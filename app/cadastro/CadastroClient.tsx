@@ -6,7 +6,19 @@ import { useRouter } from 'next/navigation';
 import { AlertCircle, ArrowRight, Lock, Mail, User } from 'lucide-react';
 import Logo from '@/components/Logo';
 
-export default function CadastroClient() {
+interface CadastroClientProps {
+  nextPath?: string;
+}
+
+function getSafeRedirect(candidate: string | undefined, fallback: string): string {
+  if (!candidate) return fallback;
+  if (candidate.startsWith('/') && !candidate.startsWith('//')) {
+    return candidate;
+  }
+  return fallback;
+}
+
+export default function CadastroClient({ nextPath = '' }: CadastroClientProps) {
   const router = useRouter();
 
   const [name, setName] = useState('');
@@ -62,7 +74,7 @@ export default function CadastroClient() {
         return;
       }
 
-      router.push('/app');
+      router.push(getSafeRedirect(nextPath, '/app'));
       router.refresh();
     } catch {
       setErrorMessage('Falha de comunicação com o servidor. Tente novamente.');
