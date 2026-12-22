@@ -3,10 +3,14 @@
 export const SERVER_ENV = {
   /** URL base da grimcoach-media-api (Python / Py-Feat) */
   get mediaApiUrl(): string {
+    const defaultUrl =
+      process.env.NODE_ENV === 'production'
+        ? 'https://api.grimcoach.com.br'
+        : 'http://localhost:8000';
     return (
       process.env.MEDIA_API_URL ||
       process.env.BACKEND_INTERNAL_API ||
-      'http://localhost:8000'
+      defaultUrl
     ).replace(/\/+$/, '');
   },
 
