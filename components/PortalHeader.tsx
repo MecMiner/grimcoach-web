@@ -99,6 +99,16 @@ export default function PortalHeader({ initialUser, activeArea }: PortalHeaderPr
             {isSpecialist && (
               <nav className="hidden md:flex items-center gap-1 text-xs font-bold">
                 <Link
+                  href="/app"
+                  className={`px-3 py-1.5 rounded-lg transition-colors ${
+                    activeArea === 'app'
+                      ? 'bg-indigo-50 text-[#4F46E5]'
+                      : 'text-slate-500 hover:text-slate-900'
+                  }`}
+                >
+                  Análise Pré/Pós-teste
+                </Link>
+                <Link
                   href="/especialista"
                   className={`px-3 py-1.5 rounded-lg transition-colors ${
                     activeArea === 'especialista'
@@ -107,16 +117,6 @@ export default function PortalHeader({ initialUser, activeArea }: PortalHeaderPr
                   }`}
                 >
                   Curadoria FACS
-                </Link>
-                <Link
-                  href="/app"
-                  className={`px-3 py-1.5 rounded-lg transition-colors ${
-                    activeArea === 'app'
-                      ? 'bg-indigo-50 text-[#4F46E5]'
-                      : 'text-slate-500 hover:text-slate-900'
-                  }`}
-                >
-                  Painel Geral
                 </Link>
               </nav>
             )}

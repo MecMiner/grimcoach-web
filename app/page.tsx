@@ -2,8 +2,9 @@
 
 import { AboutSection } from "@/components/AboutSection";
 import { ContributeModal } from "@/components/ContributeModal";
+import { DownloadAppSection } from "@/components/DownloadAppSection";
 import { Footer } from "@/components/Footer";
-import {Header} from "@/components/Header";
+import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { HowItWorksSection } from "@/components/HowItWorksSection";
 import { useState } from "react";
@@ -19,6 +20,7 @@ export default function Home() {
       <Hero onOpenContributeModal={() => setIsModalOpen(true)} />
       <AboutSection />
       <HowItWorksSection />
+      <DownloadAppSection onOpenContributeModal={() => setIsModalOpen(true)} />
       
       <Footer onOpenContributeModal={() => setIsModalOpen(true)} />
       

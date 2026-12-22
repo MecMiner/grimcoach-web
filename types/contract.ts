@@ -174,3 +174,102 @@ export interface WebSessionUser {
   authSource: 'main_api' | 'dev_local';
   expiresAt: number; // epoch ms
 }
+
+// ==========================================
+// CONTRATO SEÇÕES 3, 5 E 6 — Perfis, Pré/Pós-teste e Sessões
+// ==========================================
+
+export interface RecognitionTrial {
+  trialNumber: number;
+  taskType: 'compare' | 'identify' | 'impostor' | 'video_identify' | 'video_compare' | string;
+  assetIds?: string[];
+  videoAssetId?: string | null;
+  videoReplaysCount?: number;
+  targetEmotion: string;
+  selectedEmotion: string;
+  options?: string[];
+  isCorrect: boolean;
+  reactionTimeMs: number;
+}
+
+export interface ProductionTrial {
+  trialNumber: number;
+  taskType: 'camera_imitate' | 'video_imitate' | string;
+  videoAssetId?: string | null;
+  targetEmotion: string;
+  success: boolean;
+  skipped: boolean;
+  reactionTimeMs: number;
+  peakConfidence: number;
+}
+
+export interface ClinicalAssessmentResult {
+  clientEventId?: string;
+  profileId?: string;
+  protocolVersion: number;
+  mode: 'pre_test' | 'post_test';
+  startedAt: string;
+  finishedAt: string;
+  totalDurationSeconds: number;
+  recognitionHits: number;
+  recognitionTotal: number;
+  recognitionAccuracyPct: number;
+  avgRecognitionTimeMs: number;
+  productionHits: number;
+  productionTotal: number;
+  productionAccuracyPct: number;
+  avgProductionTimeMs: number;
+  overallAccuracyPct: number;
+  recognitionTrials?: RecognitionTrial[];
+  productionTrials?: ProductionTrial[];
+}
+
+export interface SessionSummaryItem {
+  id?: string;
+  clientEventId?: string;
+  phaseId: number;
+  phaseKey: string;
+  level: string;
+  pointsEarned: number;
+  starsEarned: number;
+  starsRating: number;
+  accuracyPercentage: number;
+  totalTimeSeconds: number;
+  averageReactionTimeSeconds?: number;
+  totalHits?: number;
+  totalErrors?: number;
+  finishedAt: string;
+}
+
+export interface ChildProfileData {
+  schemaVersion: number;
+  id: string;
+  guardianId: string;
+  name: string;
+  nickname: string;
+  birthDate?: string;
+  accessCode: string;
+  createdAt: string;
+  updatedAt: string;
+  lastSyncedAt: string | null;
+  avatarIcon: string;
+  stars: number;
+  score: number;
+  weeklyScore: number;
+  weekKey: string;
+  playerLevel: number;
+  totalSessionsPlayed: number;
+  playedPhaseIds: number[];
+  phaseStars: Record<string, number>;
+  claimedMissionIds: string[];
+  hasCustomizedMascot: boolean;
+  phase10Config: {
+    unlockMinPoints: number;
+    unlockMinDaysSincePreTest: number;
+    unlockedByServer: boolean;
+  };
+  preTestResult: ClinicalAssessmentResult | null;
+  postTestResult: ClinicalAssessmentResult | null;
+  sessionHistory: SessionSummaryItem[];
+}
+

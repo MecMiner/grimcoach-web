@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
   clearSessionCookies,
+  getServerAccessToken,
   getServerRefreshToken,
   getServerSession,
   persistSessionFromLogin,
   updateServerSessionUser,
 } from '@/lib/session';
-import { refreshWithMainApi } from '@/lib/main-api';
+import { MainApiError, refreshWithMainApi, updateMeInMainApi } from '@/lib/main-api';
 
 export async function GET() {
   const user = await getServerSession();
@@ -28,6 +29,19 @@ export async function PATCH(request: NextRequest) {
 
   if (name !== undefined && name.length < 2) {
     return NextResponse.json({ error: 'Informe um nome válido.' }, { status: 400 });
+  }
+
+  if (current.authSource === 'main_api') {
+    const accessToken = await getServerAccessToken();
+    if (accessToken) {
+      try {
+        await updateMeInMainApi(accessToken, { name, institution });
+      } catch (err) {
+        if (err instanceof MainApiError && !err.isOffline) {
+          return NextResponse.json({ error: err.message }, { status: err.status });
+        }
+      }
+    }
   }
 
   const updated = await updateServerSessionUser({ name, institution });

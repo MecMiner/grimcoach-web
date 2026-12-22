@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { Award, ArrowRight, KeyRound, Smartphone, Users } from 'lucide-react';
+import { Award, ArrowRight, KeyRound, Smartphone } from 'lucide-react';
 import PortalHeader from '@/components/PortalHeader';
-import EspecialistaCuradoria from '@/components/EspecialistaCuradoria';
-import { getServerSession, isSpecialistRole } from '@/lib/session';
-import { checkMediaHealth, listCaptures, MediaApiError } from '@/lib/media-api';
+import ClinicalAnalyticsDashboard from '@/components/ClinicalAnalyticsDashboard';
+import { getServerAccessToken, getServerSession, isSpecialistRole } from '@/lib/session';
+import { listProfilesFromMainApi, MainApiError } from '@/lib/main-api';
+import { ChildProfileData } from '@/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,27 +16,19 @@ export default async function AppPage() {
   }
 
   const specialist = isSpecialistRole(session.role);
+  const accessToken = await getServerAccessToken();
 
-  let initialData = null;
+  let initialProfiles: ChildProfileData[] = [];
   let initialError: string | null = null;
-  let mediaHealth = null;
 
-  if (specialist) {
-    const [capturesResult, healthResult] = await Promise.allSettled([
-      listCaptures({ limit: 24, offset: 0 }),
-      checkMediaHealth(),
-    ]);
-    if (capturesResult.status === 'fulfilled') {
-      initialData = capturesResult.value;
-    } else {
-      const err = capturesResult.reason;
+  if (session.authSource === 'main_api' && accessToken) {
+    try {
+      initialProfiles = await listProfilesFromMainApi(accessToken);
+    } catch (err) {
       initialError =
-        err instanceof MediaApiError
-          ? err.detail
-          : 'Não foi possível conectar à API de mídias (grimcoach-media-api).';
-    }
-    if (healthResult.status === 'fulfilled') {
-      mediaHealth = healthResult.value;
+        err instanceof MainApiError
+          ? err.message
+          : 'Não foi possível carregar os dados clínicos da grimcoach-api.';
     }
   }
 
@@ -51,127 +44,95 @@ export default async function AppPage() {
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                Painel do GrimCoach
+                {specialist ? 'Painel Clínico & Pesquisa' : 'Painel do Responsável'}
               </span>
               <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">
               Olá, {firstName}!
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 max-w-xl">
+            <p className="text-xs sm:text-sm text-slate-500 max-w-2xl">
               {specialist
-                ? 'Você está autenticado como avaliador FACS. Valide os recortes faciais e libere as expressões para o aplicativo mobile logo abaixo.'
-                : 'Acompanhe os perfis vinculados à sua conta e os códigos de acesso para o aplicativo mobile GrimCoach.'}
+                ? 'Acompanhe os resultados anônimos de pré-teste, pós-teste e sessões de treino de todos os participantes do estudo, ou acesse a curadoria de expressões FACS.'
+                : 'Crie ou vincule o perfil anônimo da criança (código GRIM-XXXX) para acompanhar a evolução do pré-teste ao pós-teste.'}
             </p>
           </div>
 
-          {specialist && (
+          <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
+            {specialist && (
+              <Link
+                href="/especialista"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-[#4F46E5] border border-indigo-200 text-xs font-bold transition-colors"
+              >
+                <Award className="w-4 h-4" />
+                <span>Curadoria FACS de Imagens</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            )}
             <Link
-              href="/especialista"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-[#4F46E5] border border-indigo-200 text-xs font-bold transition-colors self-start md:self-auto"
+              href="/#baixar-app"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold transition-colors"
             >
-              <Award className="w-4 h-4" />
-              <span>Abrir Tela Cheia de Curadoria</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <Smartphone className="w-4 h-4 text-[#10B981]" />
+              <span>Baixar App Mobile</span>
             </Link>
-          )}
+          </div>
         </div>
 
-        {/* Conteúdo por papel real autenticado */}
-        {specialist ? (
-          <EspecialistaCuradoria
-            initialData={initialData}
-            initialError={initialError}
-            mediaHealth={mediaHealth}
-          />
-        ) : (
-          <div className="space-y-6">
-            <div className="space-y-3">
-              <h2 className="text-sm font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2">
-                <Users className="w-4 h-4 text-[#4F46E5]" />
-                <span>Perfis Vinculados ({session.linkedProfiles.length})</span>
-              </h2>
+        {/* Painel Completo de Análise Pré/Pós-teste & Sessões (Anônimo) */}
+        <ClinicalAnalyticsDashboard
+          initialProfiles={initialProfiles}
+          initialError={initialError}
+          isSpecialist={specialist}
+          isDevLocal={session.authSource === 'dev_local'}
+        />
 
-              {session.linkedProfiles.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {session.linkedProfiles.map((profile) => (
-                    <div
-                      key={profile.id}
-                      className="bg-white rounded-3xl p-6 border border-slate-200 shadow-2xs space-y-4"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-2xl">
-                          {profile.avatarIcon || '🦁'}
-                        </div>
-                        <div>
-                          <h3 className="text-base font-bold text-[#0F172A]">
-                            {profile.nickname || profile.name}
-                          </h3>
-                          <p className="text-xs text-slate-500">{profile.name}</p>
-                        </div>
-                      </div>
-
-                      <div className="p-3 rounded-2xl bg-[#F8FAFC] border border-slate-200 flex items-center justify-between text-xs">
-                        <span className="text-slate-500 font-medium">Código de vínculo:</span>
-                        <span className="font-mono font-extrabold text-[#4F46E5]">
-                          {profile.accessCode}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
+        {/* Atalhos Úteis */}
+        {!specialist && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+            <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-2xs flex flex-col justify-between space-y-4">
+              <div className="space-y-2">
+                <div className="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-[#10B981]">
+                  <Smartphone className="w-5 h-5" />
                 </div>
-              ) : (
-                <div className="bg-white rounded-3xl p-6 border border-slate-200 text-xs text-slate-500">
-                  Nenhum perfil de criança vinculado ainda. Crie ou vincule um perfil pelo aplicativo
-                  mobile GrimCoach usando o código <span className="font-mono font-bold">GRIM-XXXX</span>.
-                </div>
-              )}
+                <h3 className="text-base font-bold text-[#0F172A]">
+                  Como usar no Aplicativo Android
+                </h3>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  Gere o código anônimo <span className="font-mono font-bold">GRIM-XXXX</span>{' '}
+                  acima e insira-o no aplicativo mobile GrimCoach. O jogo funciona 100% offline e
+                  sincroniza pré-teste, fases e pós-teste assim que conectar à internet.
+                </p>
+              </div>
+              <Link
+                href="/#baixar-app"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#10B981] hover:underline"
+              >
+                <span>Ir para a seção de download do aplicativo</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-2xs flex flex-col justify-between space-y-4">
-                <div className="space-y-2">
-                  <div className="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-[#10B981]">
-                    <Smartphone className="w-5 h-5" />
-                  </div>
-                  <h3 className="text-base font-bold text-[#0F172A]">
-                    Treino Offline-First no Aplicativo Mobile
-                  </h3>
-                  <p className="text-xs text-slate-500 leading-relaxed">
-                    As fases de reconhecimento e imitação facial com MediaPipe FACS funcionam 100%
-                    offline no aplicativo Android e sincronizam automaticamente quando há internet.
-                  </p>
+            <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-2xs flex flex-col justify-between space-y-4">
+              <div className="space-y-2">
+                <div className="w-11 h-11 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center text-[#F97316]">
+                  <KeyRound className="w-5 h-5" />
                 </div>
-                <Link
-                  href="/#como-funciona"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#10B981] hover:underline"
-                >
-                  <span>Ver como funciona o treino</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
+                <h3 className="text-base font-bold text-[#0F172A]">
+                  Enviou um vídeo como voluntário?
+                </h3>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  Use a chave de acesso recebida por e-mail para revisar e autorizar ou descartar
+                  os recortes faciais extraídos do seu vídeo.
+                </p>
               </div>
-
-              <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-2xs flex flex-col justify-between space-y-4">
-                <div className="space-y-2">
-                  <div className="w-11 h-11 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center text-[#F97316]">
-                    <KeyRound className="w-5 h-5" />
-                  </div>
-                  <h3 className="text-base font-bold text-[#0F172A]">
-                    Enviou um vídeo como voluntário?
-                  </h3>
-                  <p className="text-xs text-slate-500 leading-relaxed">
-                    Use sua chave de acesso recebida por e-mail para revisar e autorizar os recortes
-                    faciais extraídos do seu vídeo.
-                  </p>
-                </div>
-                <Link
-                  href="/login?modo=colaborador"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F97316] hover:underline"
-                >
-                  <span>Acessar revisão por chave</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
+              <Link
+                href="/login?modo=colaborador"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F97316] hover:underline"
+              >
+                <span>Acessar revisão por chave</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
         )}

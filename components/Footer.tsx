@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { 
   Smile, 
   Heart, 
@@ -88,6 +89,16 @@ export const Footer: React.FC<FooterProps> = ({ onOpenContributeModal }) => {
                 <a href="#como-funciona" className="hover:text-[#4F46E5] transition-colors">
                   Como Funciona
                 </a>
+              </li>
+              <li>
+                <a href="#baixar-app" className="hover:text-[#10B981] transition-colors">
+                  Venha saber mais &amp; Baixar App
+                </a>
+              </li>
+              <li>
+                <Link href="/cadastro" className="hover:text-[#4F46E5] transition-colors">
+                  Criar Conta (Responsável / Profissional)
+                </Link>
               </li>
               {onOpenContributeModal && (
                 <li>

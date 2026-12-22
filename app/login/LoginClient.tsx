@@ -133,7 +133,7 @@ export default function LoginClient({
               }`}
             >
               <User className="w-4 h-4" />
-              <span>Conta GrimCoach</span>
+              <span>Responsável / Profissional</span>
             </button>
 
             <button
@@ -238,6 +238,13 @@ export default function LoginClient({
                   </>
                 )}
               </button>
+
+              <div className="pt-2 text-center text-xs text-slate-500">
+                Ainda não tem conta?{' '}
+                <Link href="/cadastro" className="font-bold text-[#4F46E5] hover:underline">
+                  Criar conta (Responsável ou Profissional)
+                </Link>
+              </div>
             </form>
           )}
 

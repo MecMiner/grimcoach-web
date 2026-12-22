@@ -17,7 +17,17 @@ export const SERVER_ENV = {
 
   /** URL base da grimcoach-api (Node — Auth, Perfis, Progresso, Manifest) */
   get mainApiUrl(): string {
-    return (process.env.MAIN_API_URL || 'http://localhost:3001').replace(/\/+$/, '');
+    return (process.env.MAIN_API_URL || 'http://localhost:3333').replace(/\/+$/, '');
+  },
+
+  /** Chave interna X-API-Key para chamadas privilegiadas na grimcoach-api (ex.: criar conta specialist) */
+  get mainApiKey(): string {
+    return (process.env.MAIN_API_KEY || process.env.INTERNAL_API_KEY || '').trim();
+  },
+
+  /** Código de convite institucional exigido no cadastro público de Profissional/Especialista */
+  get specialistInviteCode(): string {
+    return (process.env.SPECIALIST_INVITE_CODE || '').trim();
   },
 
   /** Segredo HMAC-SHA256 para assinar o cookie de sessão do portal Web */
