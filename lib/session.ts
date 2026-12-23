@@ -46,7 +46,23 @@ export function decodeSessionToken(token: string | undefined): WebSessionUser | 
       Buffer.from(payloadB64, 'base64url').toString('utf8')
     ) as WebSessionUser;
     if (!parsed || !parsed.id || !parsed.email || !parsed.role) return null;
-    if (typeof parsed.expiresAt !== 'number' || Date.now() > parsed.expiresAt) return null;
+
+    const now = Date.now();
+    // Expiração absoluta obrigatória
+    if (typeof parsed.expiresAt !== 'number' || now > parsed.expiresAt) return null;
+
+    // Exige metadados de inatividade (invalida automaticamente cookies antigos pré-v1.8.0)
+    if (
+      typeof parsed.lastActivityAt !== 'number' ||
+      typeof parsed.idleTimeoutMs !== 'number' ||
+      parsed.idleTimeoutMs <= 0
+    ) {
+      return null;
+    }
+
+    // Expiração por inatividade (idle timeout)
+    if (now - parsed.lastActivityAt > parsed.idleTimeoutMs) return null;
+
     return parsed;
   } catch {
     return null;
@@ -66,7 +82,23 @@ export function buildCookieOptions(maxAgeSeconds: number) {
 export async function persistSessionFromLogin(
   loginData: AuthLoginResponse
 ): Promise<WebSessionUser> {
-  const maxAge = Math.max(300, Math.min(60 * 60 * 24 * 7, loginData.expiresInSeconds || 86400));
+  const privileged = isSpecialistRole(loginData.guardian.role);
+  const roleMaxAge = privileged
+    ? SERVER_ENV.sessionMaxAgePrivilegedSeconds
+    : SERVER_ENV.sessionMaxAgeParentSeconds;
+  const roleIdleSeconds = privileged
+    ? SERVER_ENV.sessionIdleTimeoutPrivilegedSeconds
+    : SERVER_ENV.sessionIdleTimeoutParentSeconds;
+
+  const backendTtl =
+    typeof loginData.expiresInSeconds === 'number' && loginData.expiresInSeconds > 0
+      ? loginData.expiresInSeconds
+      : roleMaxAge;
+
+  const absoluteMaxAge = Math.max(300, Math.min(roleMaxAge, backendTtl));
+  const idleTimeoutSeconds = Math.max(300, Math.min(absoluteMaxAge, roleIdleSeconds));
+  const now = Date.now();
+
   const sessionUser: WebSessionUser = {
     id: loginData.guardian.id,
     name: loginData.guardian.name,
@@ -75,19 +107,30 @@ export async function persistSessionFromLogin(
     institution: loginData.guardian.institution,
     linkedProfiles: loginData.linkedProfiles || [],
     authSource: 'main_api',
-    expiresAt: Date.now() + maxAge * 1000,
+    issuedAt: now,
+    lastActivityAt: now,
+    idleTimeoutMs: idleTimeoutSeconds * 1000,
+    expiresAt: now + absoluteMaxAge * 1000,
   };
 
   const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE_NAME, encodeSessionToken(sessionUser), buildCookieOptions(maxAge));
-  cookieStore.set(ACCESS_TOKEN_COOKIE_NAME, loginData.accessToken, buildCookieOptions(maxAge));
+  // Cookie gc_session usa o menor prazo entre inatividade e teto absoluto (renovado pelo proxy.ts durante atividade)
+  cookieStore.set(
+    SESSION_COOKIE_NAME,
+    encodeSessionToken(sessionUser),
+    buildCookieOptions(idleTimeoutSeconds)
+  );
+  cookieStore.set(ACCESS_TOKEN_COOKIE_NAME, loginData.accessToken, buildCookieOptions(absoluteMaxAge));
 
-  if (loginData.refreshToken) {
+  // Contas privilegiadas (specialist/admin) não persistem refresh token no navegador
+  if (!privileged && loginData.refreshToken) {
     cookieStore.set(
       REFRESH_TOKEN_COOKIE_NAME,
       loginData.refreshToken,
-      buildCookieOptions(Math.max(maxAge, 60 * 60 * 24 * 14))
+      buildCookieOptions(Math.min(60 * 60 * 24 * 7, Math.max(absoluteMaxAge, 60 * 60 * 24 * 7)))
     );
+  } else {
+    cookieStore.set(REFRESH_TOKEN_COOKIE_NAME, '', buildCookieOptions(0));
   }
 
   return sessionUser;
@@ -109,19 +152,52 @@ export async function getServerRefreshToken(): Promise<string | null> {
   return cookieStore.get(REFRESH_TOKEN_COOKIE_NAME)?.value || null;
 }
 
+export async function touchServerSessionActivity(): Promise<WebSessionUser | null> {
+  const current = await getServerSession();
+  if (!current) return null;
+
+  const now = Date.now();
+  if (now - current.lastActivityAt < 60_000) {
+    return current;
+  }
+
+  const updated: WebSessionUser = {
+    ...current,
+    lastActivityAt: now,
+  };
+
+  const remainingMs = Math.min(updated.idleTimeoutMs, updated.expiresAt - now);
+  if (remainingMs <= 0) {
+    await clearSessionCookies();
+    return null;
+  }
+
+  const remainingSeconds = Math.max(1, Math.floor(remainingMs / 1000));
+  const cookieStore = await cookies();
+  cookieStore.set(
+    SESSION_COOKIE_NAME,
+    encodeSessionToken(updated),
+    buildCookieOptions(remainingSeconds)
+  );
+  return updated;
+}
+
 export async function updateServerSessionUser(
   updates: Partial<Pick<WebSessionUser, 'name' | 'institution'>>
 ): Promise<WebSessionUser | null> {
   const current = await getServerSession();
   if (!current) return null;
 
+  const now = Date.now();
   const updated: WebSessionUser = {
     ...current,
     name: updates.name?.trim() || current.name,
     institution: updates.institution !== undefined ? updates.institution.trim() : current.institution,
+    lastActivityAt: now,
   };
 
-  const remainingSeconds = Math.max(60, Math.floor((updated.expiresAt - Date.now()) / 1000));
+  const remainingMs = Math.min(updated.idleTimeoutMs, updated.expiresAt - now);
+  const remainingSeconds = Math.max(60, Math.floor(remainingMs / 1000));
   const cookieStore = await cookies();
   cookieStore.set(
     SESSION_COOKIE_NAME,

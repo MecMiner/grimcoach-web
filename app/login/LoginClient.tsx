@@ -21,6 +21,7 @@ interface LoginClientProps {
   initialKey?: string;
   initialMode?: string;
   nextPath?: string;
+  sessionExpired?: boolean;
 }
 
 function getSafeRedirect(candidate: string | undefined, fallback: string): string {
@@ -36,6 +37,7 @@ export default function LoginClient({
   initialKey = '',
   initialMode = '',
   nextPath = '',
+  sessionExpired = false,
 }: LoginClientProps) {
   const router = useRouter();
 
@@ -152,6 +154,16 @@ export default function LoginClient({
               <span>Colaborador</span>
             </button>
           </div>
+
+          {sessionExpired && !errorMessage && (
+            <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 flex items-center gap-2.5 text-xs text-amber-800 font-medium">
+              <Info className="w-4 h-4 text-amber-600 shrink-0" />
+              <span>
+                Sua sessão foi encerrada automaticamente por segurança ou inatividade. Entre
+                novamente para continuar.
+              </span>
+            </div>
+          )}
 
           {errorMessage && (
             <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-center gap-2.5 text-xs text-rose-700 font-medium">

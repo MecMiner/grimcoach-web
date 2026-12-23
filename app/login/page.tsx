@@ -14,6 +14,7 @@ export default async function LoginPage({
   const rawKey = typeof params.chave === 'string' ? params.chave : '';
   const rawMode = typeof params.modo === 'string' ? params.modo : '';
   const rawNext = typeof params.next === 'string' ? params.next : '';
+  const sessionExpired = params.expired === '1';
 
   // Se já existe sessão autenticada e não veio chave de colaborador, redireciona direto
   if (!rawKey && rawMode !== 'colaborador') {
@@ -31,7 +32,12 @@ export default async function LoginPage({
         </main>
       }
     >
-      <LoginClient initialKey={rawKey} initialMode={rawMode} nextPath={rawNext} />
+      <LoginClient
+        initialKey={rawKey}
+        initialMode={rawMode}
+        nextPath={rawNext}
+        sessionExpired={sessionExpired}
+      />
     </Suspense>
   );
 }

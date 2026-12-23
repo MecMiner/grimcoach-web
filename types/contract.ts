@@ -172,7 +172,10 @@ export interface WebSessionUser {
   institution?: string;
   linkedProfiles: LinkedChildProfile[];
   authSource: 'main_api';
-  expiresAt: number; // epoch ms
+  issuedAt: number; // epoch ms
+  lastActivityAt: number; // epoch ms
+  idleTimeoutMs: number; // duração máxima sem atividade
+  expiresAt: number; // epoch ms (expiração absoluta)
 }
 
 // ==========================================

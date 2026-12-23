@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import {
   CheckCircle2,
   Trash2,
@@ -76,6 +77,7 @@ export default function EspecialistaCuradoria({
   initialError = null,
   mediaHealth = null,
 }: EspecialistaCuradoriaProps) {
+  const router = useRouter();
   const [captures, setCaptures] = useState<CaptureContractItem[]>(initialData?.items || []);
   const [total, setTotal] = useState<number>(initialData?.total || 0);
   const [offset, setOffset] = useState<number>(initialData?.offset || 0);
@@ -131,6 +133,11 @@ export default function EspecialistaCuradoria({
         if (reviewStatus !== 'todos') sp.set('review_status', reviewStatus);
 
         const res = await fetch(`/api/media/captures?${sp.toString()}`, { cache: 'no-store' });
+        if (res.status === 401) {
+          router.replace('/login?next=/especialista&expired=1');
+          router.refresh();
+          return;
+        }
         const data = await res.json().catch(() => null);
         if (!res.ok) {
           throw new Error(data?.error || 'Não foi possível carregar os recortes faciais.');
@@ -149,7 +156,7 @@ export default function EspecialistaCuradoria({
         setIsLoading(false);
       }
     },
-    [filterEmotion, filterLevel, filterReviewStatus, offset]
+    [filterEmotion, filterLevel, filterReviewStatus, offset, router]
   );
 
   const getEffective = (item: CaptureContractItem): SpecialistDraft => {
@@ -211,6 +218,11 @@ export default function EspecialistaCuradoria({
             active: draft.active,
           }),
         });
+        if (res.status === 401) {
+          router.replace('/login?next=/especialista&expired=1');
+          router.refresh();
+          return;
+        }
         const data = await res.json().catch(() => null);
         if (!res.ok) {
           throw new Error(data?.error || `Falha HTTP ${res.status}`);

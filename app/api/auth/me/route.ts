@@ -4,16 +4,18 @@ import {
   getServerAccessToken,
   getServerRefreshToken,
   getServerSession,
+  isSpecialistRole,
   persistSessionFromLogin,
+  touchServerSessionActivity,
   updateServerSessionUser,
 } from '@/lib/session';
 import { MainApiError, refreshWithMainApi, updateMeInMainApi } from '@/lib/main-api';
 import { assertSameOrigin } from '@/lib/security';
 
 export async function GET() {
-  const user = await getServerSession();
+  const user = await touchServerSessionActivity();
   if (!user) {
-    return NextResponse.json({ user: null }, { status: 401 });
+    return NextResponse.json({ user: null, code: 'SESSION_EXPIRED' }, { status: 401 });
   }
   return NextResponse.json({ user });
 }
@@ -57,9 +59,12 @@ export async function POST(request: NextRequest) {
   const current = await getServerSession();
   const refreshToken = await getServerRefreshToken();
 
-  if (!current || !refreshToken) {
+  if (!current || isSpecialistRole(current.role) || !refreshToken) {
     await clearSessionCookies();
-    return NextResponse.json({ error: 'Sessão expirada.' }, { status: 401 });
+    return NextResponse.json(
+      { error: 'Sessão expirada. Faça login novamente.' },
+      { status: 401 }
+    );
   }
 
   try {

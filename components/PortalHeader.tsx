@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Award, CheckCircle2, Edit3, LogOut, Smile, UserCheck, X, AlertCircle } from 'lucide-react';
@@ -21,6 +21,84 @@ export default function PortalHeader({ initialUser, activeArea }: PortalHeaderPr
   const [isSaving, setIsSaving] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  const lastActivityRef = useRef<number>(0);
+  const lastServerTouchRef = useRef<number>(0);
+  const expiringRef = useRef<boolean>(false);
+
+  // Monitora expiração absoluta e inatividade (idle timeout) no navegador
+  useEffect(() => {
+    const initialNow = Date.now();
+    lastActivityRef.current = user.lastActivityAt || initialNow;
+    lastServerTouchRef.current = initialNow;
+
+    const idleLimitMs =
+      typeof user.idleTimeoutMs === 'number' && user.idleTimeoutMs > 0
+        ? user.idleTimeoutMs
+        : 30 * 60 * 1000;
+    const absoluteExpiresAt = user.expiresAt;
+
+    const markActivity = () => {
+      lastActivityRef.current = Date.now();
+    };
+
+    const forceExpireRedirect = async () => {
+      if (expiringRef.current) return;
+      expiringRef.current = true;
+      try {
+        await fetch('/api/auth/logout', { method: 'POST' });
+      } catch {
+        // ignora falha de rede no logout automático
+      }
+      router.replace('/login?expired=1');
+      router.refresh();
+    };
+
+    const checkSession = async () => {
+      const now = Date.now();
+      if (now >= absoluteExpiresAt || now - lastActivityRef.current >= idleLimitMs) {
+        await forceExpireRedirect();
+        return;
+      }
+
+      // Mantém o cookie sincronizado a cada 5 min apenas se houver atividade recente do usuário
+      const ACTIVE_WINDOW_MS = 5 * 60 * 1000;
+      if (
+        now - lastActivityRef.current < ACTIVE_WINDOW_MS &&
+        now - lastServerTouchRef.current >= ACTIVE_WINDOW_MS
+      ) {
+        lastServerTouchRef.current = now;
+        try {
+          const res = await fetch('/api/auth/me', { cache: 'no-store' });
+          if (res.status === 401) {
+            await forceExpireRedirect();
+          }
+        } catch {
+          // ignora erro transitório de rede
+        }
+      }
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        void checkSession();
+      }
+    };
+
+    const events: (keyof WindowEventMap)[] = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
+    events.forEach((evt) => window.addEventListener(evt, markActivity, { passive: true }));
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    const intervalId = window.setInterval(() => {
+      void checkSession();
+    }, 30_000);
+
+    return () => {
+      events.forEach((evt) => window.removeEventListener(evt, markActivity));
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.clearInterval(intervalId);
+    };
+  }, [router, user.expiresAt, user.idleTimeoutMs, user.lastActivityAt]);
 
   const isSpecialist = user.role === 'specialist' || user.role === 'admin';
   const initials = user.name

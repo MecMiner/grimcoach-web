@@ -12,6 +12,17 @@ function getEphemeralDevSecret(): string {
   return ephemeralDevSecret;
 }
 
+function parseBoundedSeconds(
+  raw: string | undefined,
+  fallback: number,
+  min: number,
+  max: number
+): number {
+  const num = Number(raw);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.max(min, Math.min(max, Math.floor(num)));
+}
+
 export const SERVER_ENV = {
   get isProduction(): boolean {
     return process.env.NODE_ENV === 'production';
@@ -56,5 +67,25 @@ export const SERVER_ENV = {
       );
     }
     return configured && configured.length >= 16 ? configured : getEphemeralDevSecret();
+  },
+
+  /** Tempo máximo absoluto da sessão web para specialist/admin (padrão: 4h) */
+  get sessionMaxAgePrivilegedSeconds(): number {
+    return parseBoundedSeconds(process.env.SESSION_MAX_AGE_PRIVILEGED_SECONDS, 4 * 60 * 60, 300, 12 * 60 * 60);
+  },
+
+  /** Tempo máximo de inatividade da sessão web para specialist/admin (padrão: 30min) */
+  get sessionIdleTimeoutPrivilegedSeconds(): number {
+    return parseBoundedSeconds(process.env.SESSION_IDLE_TIMEOUT_PRIVILEGED_SECONDS, 30 * 60, 300, 4 * 60 * 60);
+  },
+
+  /** Tempo máximo absoluto da sessão web para contas família/parent (padrão: 12h) */
+  get sessionMaxAgeParentSeconds(): number {
+    return parseBoundedSeconds(process.env.SESSION_MAX_AGE_PARENT_SECONDS, 12 * 60 * 60, 300, 24 * 60 * 60);
+  },
+
+  /** Tempo máximo de inatividade da sessão web para contas família/parent (padrão: 2h) */
+  get sessionIdleTimeoutParentSeconds(): number {
+    return parseBoundedSeconds(process.env.SESSION_IDLE_TIMEOUT_PARENT_SECONDS, 2 * 60 * 60, 300, 12 * 60 * 60);
   },
 } as const;
