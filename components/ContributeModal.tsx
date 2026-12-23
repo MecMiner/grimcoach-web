@@ -69,6 +69,7 @@ export const ContributeModal: React.FC<ModalBaseProps> = ({ isOpen, onClose }) =
   const [countdown, setCountdown] = useState<number | null>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingElapsedMs, setRecordingElapsedMs] = useState(0);
+  const [previewNeedsCssMirror, setPreviewNeedsCssMirror] = useState(false);
 
   const [userEmail, setUserEmail] = useState('');
   const [ageGroup, setAgeGroup] = useState<ParticipantAgeGroup>('unknown');
@@ -83,6 +84,8 @@ export const ContributeModal: React.FC<ModalBaseProps> = ({ isOpen, onClose }) =
   const fileInputRef = useRef<HTMLInputElement>(null);
   const liveVideoRef = useRef<HTMLVideoElement>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
+  const mirrorCanvasStreamRef = useRef<MediaStream | null>(null);
+  const mirrorFrameIdRef = useRef<number | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
   const previewUrlRef = useRef<string | null>(null);
@@ -122,15 +125,28 @@ export const ContributeModal: React.FC<ModalBaseProps> = ({ isOpen, onClose }) =
     }
   }, []);
 
+  const stopMirrorPipeline = useCallback(() => {
+    if (mirrorFrameIdRef.current !== null) {
+      cancelAnimationFrame(mirrorFrameIdRef.current);
+      mirrorFrameIdRef.current = null;
+    }
+    if (mirrorCanvasStreamRef.current) {
+      mirrorCanvasStreamRef.current.getTracks().forEach((track) => track.stop());
+      mirrorCanvasStreamRef.current = null;
+    }
+  }, []);
+
   const stopCameraStream = useCallback(() => {
     clearRecordingTimers();
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
       try {
+        mediaRecorderRef.current.onstop = null;
         mediaRecorderRef.current.stop();
       } catch {
         // ignora se já inativo
       }
     }
+    stopMirrorPipeline();
     if (mediaStreamRef.current) {
       mediaStreamRef.current.getTracks().forEach((track) => track.stop());
       mediaStreamRef.current = null;
@@ -139,13 +155,14 @@ export const ContributeModal: React.FC<ModalBaseProps> = ({ isOpen, onClose }) =
     setIsRecording(false);
     setCountdown(null);
     setRecordingElapsedMs(0);
-  }, [clearRecordingTimers]);
+  }, [clearRecordingTimers, stopMirrorPipeline]);
 
   const handleClose = useCallback(() => {
     stopCameraStream();
     revokePreviewUrl();
     setStep('select_emotion');
     setVideoFile(null);
+    setPreviewNeedsCssMirror(false);
     setUserEmail('');
     setAgeGroup('unknown');
     setConsentGiven(false);
@@ -255,13 +272,63 @@ export const ContributeModal: React.FC<ModalBaseProps> = ({ isOpen, onClose }) =
 
   const beginMediaRecorder = () => {
     if (!mediaStreamRef.current) return;
+    stopMirrorPipeline();
     recordedChunksRef.current = [];
     setErrorMessage(null);
 
+    // Grava o vídeo já espelhado horizontalmente via canvas offscreen,
+    // garantindo que o preview e as fotos geradas fiquem idênticos ao que o usuário viu na câmera.
+    let streamToRecord: MediaStream = mediaStreamRef.current;
+    let bakedMirrored = false;
+
+    const videoEl = liveVideoRef.current;
+    if (videoEl && typeof document !== 'undefined') {
+      const canvas = document.createElement('canvas');
+      if (typeof canvas.captureStream === 'function') {
+        const width = videoEl.videoWidth || 640;
+        const height = videoEl.videoHeight || 480;
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+
+        if (ctx) {
+          const drawMirroredFrame = () => {
+            if (!liveVideoRef.current || !mediaStreamRef.current) {
+              mirrorFrameIdRef.current = null;
+              return;
+            }
+            ctx.setTransform(-1, 0, 0, 1, canvas.width, 0);
+            ctx.drawImage(liveVideoRef.current, 0, 0, canvas.width, canvas.height);
+            mirrorFrameIdRef.current = requestAnimationFrame(drawMirroredFrame);
+          };
+
+          // Desenha o primeiro quadro imediatamente antes de iniciar o MediaRecorder
+          ctx.setTransform(-1, 0, 0, 1, canvas.width, 0);
+          ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+          mirrorFrameIdRef.current = requestAnimationFrame(drawMirroredFrame);
+
+          const canvasStream = canvas.captureStream(30);
+          mirrorCanvasStreamRef.current = canvasStream;
+          streamToRecord = canvasStream;
+          bakedMirrored = true;
+        }
+      }
+    }
+
     const { mimeType, ext } = pickSupportedRecorderMime();
-    const recorder = mimeType
-      ? new MediaRecorder(mediaStreamRef.current, { mimeType })
-      : new MediaRecorder(mediaStreamRef.current);
+    let recorder: MediaRecorder;
+    try {
+      recorder = mimeType
+        ? new MediaRecorder(streamToRecord, { mimeType })
+        : new MediaRecorder(streamToRecord);
+    } catch {
+      // Fallback caso o navegador não suporte MediaRecorder sobre canvasStream
+      stopMirrorPipeline();
+      bakedMirrored = false;
+      recorder = mimeType
+        ? new MediaRecorder(mediaStreamRef.current, { mimeType })
+        : new MediaRecorder(mediaStreamRef.current);
+    }
 
     mediaRecorderRef.current = recorder;
 
@@ -272,6 +339,7 @@ export const ContributeModal: React.FC<ModalBaseProps> = ({ isOpen, onClose }) =
     };
 
     recorder.onstop = () => {
+      stopMirrorPipeline();
       const finalType = mimeType || recorder.mimeType || 'video/webm';
       const blob = new Blob(recordedChunksRef.current, { type: finalType });
       if (blob.size > 0) {
@@ -279,6 +347,7 @@ export const ContributeModal: React.FC<ModalBaseProps> = ({ isOpen, onClose }) =
           type: finalType,
         });
         setVideoFile(file);
+        setPreviewNeedsCssMirror(!bakedMirrored);
         setNewPreviewUrl(blob);
       }
       if (mediaStreamRef.current) {
@@ -349,6 +418,7 @@ export const ContributeModal: React.FC<ModalBaseProps> = ({ isOpen, onClose }) =
 
     setErrorMessage(null);
     setVideoFile(file);
+    setPreviewNeedsCssMirror(false);
     setNewPreviewUrl(file);
   };
 
@@ -420,6 +490,7 @@ export const ContributeModal: React.FC<ModalBaseProps> = ({ isOpen, onClose }) =
   const handleRetryVideo = () => {
     revokePreviewUrl();
     setVideoFile(null);
+    setPreviewNeedsCssMirror(false);
     setSubmission(null);
     setJobStatus(null);
     setErrorMessage(null);
@@ -628,7 +699,9 @@ export const ContributeModal: React.FC<ModalBaseProps> = ({ isOpen, onClose }) =
                         src={videoPreviewUrl}
                         controls
                         playsInline
-                        className="w-full h-full object-contain"
+                        className={`w-full h-full object-contain ${
+                          previewNeedsCssMirror ? 'scale-x-[-1]' : ''
+                        }`}
                       />
                     )}
                   </div>
@@ -640,6 +713,7 @@ export const ContributeModal: React.FC<ModalBaseProps> = ({ isOpen, onClose }) =
                       type="button"
                       onClick={() => {
                         setVideoFile(null);
+                        setPreviewNeedsCssMirror(false);
                         revokePreviewUrl();
                       }}
                       className="text-[#4F46E5] font-semibold hover:underline flex items-center gap-1"
